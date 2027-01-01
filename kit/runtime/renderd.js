@@ -14,8 +14,8 @@
  * opts.native: ask for mgu-render's own dialect (mgu-render/1, the Store's renderer). There touch
  * claims and the controller grab work on one connection, and X_STATE says when the renderer has
  * the app on screen. A renderer that does not speak it answers READY alone and the connection
- * stays in the upstream dialect. Pixel images (op 18) are upstream only: an app that draws them
- * (Doom) connects without opts.native.
+ * stays in the upstream dialect. Pixel images (record.js setImage) are upstream only: an app that
+ * draws them (Doom) connects without opts.native. Pictures (makePicture) are the native dialect's own.
  */
 const net = require('net');
 const fs = require('fs');
@@ -35,8 +35,10 @@ const E = { READY: 101, TICK: 102, ERROR: 103, STATS: 104, CCU: 105 };
 // touch (mgu-render, IterioDev's mgu-renderd): message 9 is CLAIM there; 105 and 106 come back as TOUCH and CLOSED
 const CLAIM = 9, TOUCH = 105, CLOSED = 106;
 // mgu-render/1 (mgu-store native/mgu-render/PROTOCOL.md)
-const X = { MODE: 0x4d520001, GRAB: 0x4d520002, READY: 0x4d520101, STATE: 0x4d520102, CCU: 0x4d520103 };
+const X = { MODE: 0x4d520001, GRAB: 0x4d520002, WHEEL: 0x4d520006, READY: 0x4d520101, STATE: 0x4d520102, CCU: 0x4d520103 };
 const X_MODE_LAYER = 1;
+// pictures (native): an upload and a drop; the renderer holds 64 / 32 MB an app, we drop the least recently drawn before
+const PICTURE = 10, DROP_PICTURE = 11, PICTURES_MAX = 48, PICTURE_BYTES = 24 << 20;
 
 function msg(type, payload) {
     const len = payload ? payload.length : 0;
@@ -61,7 +63,7 @@ class RenderClient extends EventEmitter {
         this.placement = null;
         this.visible = false;
         this.inbuf = Buffer.alloc(0);
-        this.sent = { atlas: new Set(), ramp: new Set(), layer: new Set(), image: new Map() };
+        this.sent = { atlas: new Set(), ramp: new Set(), layer: new Set(), image: new Map(), picture: new Map() };
         this.stats = null;
         this.waiting = false;        // a frame was sent, no tick back yet
         this.retry = null;
@@ -146,6 +148,20 @@ class RenderClient extends EventEmitter {
         if (on) this.grabTimer = setInterval(() => { if (this.connected) this._sendGrab(1); }, 500);
         if (this.connected) this._sendGrab(on ? 1 : 0);
     }
+    /**
+     * Hold the steering wheel's menu button and right roller from the HMI (its list stays shut; apps read the wheel
+     * over SOME/IP, SteeringWheelPushButton), shown or not: for a menu on the HUD. Needs mgu-renderd and a
+     * mgu-inputgate.so with the wheel part in the HMI (info.wheel). Repeated every 0.5 s; the renderer lets go 1.5 s
+     * after the last, and at once with wheel(false) or when this connection ends.
+     */
+    wheel(on) {
+        on = !!on;
+        if (on === !!this.wheeling) return;
+        this.wheeling = on;
+        if (this.wheelTimer) { clearInterval(this.wheelTimer); this.wheelTimer = null; }
+        if (on) this.wheelTimer = setInterval(() => { if (this.native) this._write(this._u32msg(X.WHEEL, [1])); }, 500);
+        if (this.native) this._write(this._u32msg(X.WHEEL, [on ? 1 : 0]));
+    }
     _sendGrab(on) {
         if (this.native) this._write(this._u32msg(X.GRAB, [on]));
         // mgu-render/1 asked for: wait for READY, which tells the dialect (upstream GRAB is IMAGE there)
@@ -175,12 +191,13 @@ class RenderClient extends EventEmitter {
     }
     close() {
         this.grab(false);
+        this.wheel(false);
         this.closed = true;
         if (this.retry) clearTimeout(this.retry);
         if (this.sock) this.sock.destroy();
         if (this.fd !== null) { fs.closeSync(this.fd); this.fd = null; }
     }
-    _reset() { this.sent.atlas.clear(); this.sent.ramp.clear(); this.sent.layer.clear(); this.sent.image.clear(); this.waiting = false; }
+    _reset() { this.sent.atlas.clear(); this.sent.ramp.clear(); this.sent.layer.clear(); this.sent.image.clear(); this.sent.picture.clear(); this.waiting = false; }
     _write(b) {
         if (this.fd !== null) { fs.writeSync(this.fd, b); return true; }
         return this.sock && this.connected ? this.sock.write(b) : false;
@@ -213,7 +230,7 @@ class RenderClient extends EventEmitter {
             if (type === X.READY && p.length >= 12) {
                 const caps = p.readUInt32LE(8);
                 this.native = true;
-                this.info = { touch: !!(caps & 1), controller: !!(caps & 2), frontGate: !!(caps & 4) };
+                this.info = { touch: !!(caps & 1), controller: !!(caps & 2), frontGate: !!(caps & 4), wheel: !!(caps & 64) };
                 // the app area (where the HMI leaves room for apps, in screen px): after the embed box
                 this.area = p.length >= 44 ? { x: p.readInt32LE(28), y: p.readInt32LE(32), w: p.readInt32LE(36), h: p.readInt32LE(40) } : null;
             } else if (type === E.READY) {
@@ -230,6 +247,7 @@ class RenderClient extends EventEmitter {
                 if (this.placement) this._sendPlace();
                 if (this.visible) this._write(this._u32msg(M.SHOW, [1]));
                 if (this.native && this.grabbing) this._sendGrab(1);
+                if (this.native && this.wheeling) this._write(this._u32msg(X.WHEEL, [1]));
             } else if (this.native && type === X.STATE && p.length >= 12) {
                 const on = !!p.readUInt32LE(4), front = !!p.readUInt32LE(8);
                 if (on !== this.onScreen) this.log.info('renderd: ' + (on ? 'on screen' : 'not on screen') + (front ? '' : ' (not in front)'));
@@ -318,6 +336,7 @@ class RenderClient extends EventEmitter {
     }
     /** upload a pixel image when this connection hasn't got its current version */
     _ensureImage(id) {
+        if (rec.isPicture(id)) { this._ensurePicture(id); return; }
         if (this.native) { if (!this.imgWarned) { this.imgWarned = true; this.log.warn('renderd: pixel images need the upstream dialect'); } return; }
         const im = rec.imageById.get(id);
         if (!im || !im.data) return;
@@ -328,6 +347,29 @@ class RenderClient extends EventEmitter {
         Buffer.from(im.data.buffer, im.data.byteOffset, n).copy(b, 20);
         this._write(b);
         this.sent.image.set(id, im.ver);
+    }
+    /** upload a picture this connection hasn't got; the ones not drawn for longest make room (never one of this frame) */
+    _ensurePicture(id) {
+        if (!this.native) return;
+        const held = this.sent.picture, has = held.get(id);
+        if (has) { has.at = this.frames; return; }
+        const p = rec.imageById.get(id), n = p ? p.w * p.h * 4 : 0;
+        if (!p || !n) return;
+        let bytes = n;
+        held.forEach((q) => { bytes += q.n; });
+        while (held.size && (bytes > PICTURE_BYTES || held.size >= PICTURES_MAX)) {
+            let old = null;
+            held.forEach((q, k) => { if (q.at !== this.frames && (!old || q.at < old.at)) old = { k, at: q.at, n: q.n }; });
+            if (!old) break;
+            this._write(this._u32msg(DROP_PICTURE, [old.k]));
+            held.delete(old.k); bytes -= old.n;
+        }
+        const px = p.soft || p.load(), b = Buffer.allocUnsafe(20 + n);
+        b.writeUInt32LE(PICTURE, 0); b.writeUInt32LE(12 + n, 4);
+        b.writeUInt32LE(id, 8); b.writeUInt32LE(p.w, 12); b.writeUInt32LE(p.h, 16);
+        Buffer.from(px.buffer, px.byteOffset, n).copy(b, 20);
+        this._write(b);
+        held.set(id, { n, at: this.frames });
     }
     _ensureLayer(id) {
         if (this.sent.layer.has(id)) return;
@@ -346,6 +388,7 @@ class RenderClient extends EventEmitter {
     /** Send a recorded frame (record.js Recorder). Returns false if not connected. */
     frame(r) {
         if (!this.ready || !this.placement) return false;
+        this.frames = (this.frames || 0) + 1;
         this._ensureRes(r);
         this.waiting = true;
         return this._write(msg(M.FRAME, words(r.words())));

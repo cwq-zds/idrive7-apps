@@ -14,11 +14,18 @@
  *       -> { started, ended }                               // ended: the finished trip (or null)
  *   tc.cur, tc.trips (oldest first), tc.total('today' | 'week' | 'month' | 'last' | 'all', now)
  *   tc.setPrice(1.79); tc.cost(trip); tc.toJSON()
+ *
+ * Counts: what the engine unit's counters add up to over a drive (misfires, knock: useful.js count), from the
+ * readings Live Data takes anyway (issue #327). Kept only while the app runs, not in the file.
+ *   const dc = new Counts();
+ *   dc.feed(key, 'rise' | 'onset', value)    // a reading; -> the drive's total for key
+ *   dc.get(key) -> the total (0 before any reading), dc.reset(), dc.since (when the totals started)
  */
 const END_MS = 10 * 60000;          // engine off and standing this long: the trip is over
 const KEEP = 5, DAYS = 31;
 const PRICE = 1.8;                  // the fuel price a new install starts with (a litre, in Settings' currency)
 const MAX_DT = 5000;                // a longer gap between two samples isn't counted (the app was held up)
+const DRIVE_KMH = 5;                // slower than this it isn't driving: that fuel (lSlow) is not in drivePer100
 const DAY = 86400000;
 
 const pad = (n) => (n < 10 ? '0' : '') + n;
@@ -26,12 +33,14 @@ const dayKey = (t) => { const d = new Date(t); return d.getFullYear() + '-' + pa
 const isNum = (x) => typeof x === 'number' && isFinite(x);
 const num = (x) => (isNum(x) ? x : null);
 const round = (x, d) => Math.round(x * Math.pow(10, d)) / Math.pow(10, d);
-/** a total: its trips, km, litres, the cost of the litres that had a price, the litres that had none (lNp) */
-const blank = () => ({ n: 0, km: 0, l: 0, cost: 0, lNp: 0 });
-const SUMS = ['n', 'km', 'l', 'cost', 'lNp'];
+/** a total: its trips, km, litres, those of them burned standing or slower than DRIVE_KMH (lSlow), the cost of the litres that had a price, the litres that had none (lNp) */
+const blank = () => ({ n: 0, km: 0, l: 0, cost: 0, lNp: 0, lSlow: 0 });
+const SUMS = ['n', 'km', 'l', 'cost', 'lNp', 'lSlow'];
+/** a trip's or a total's fuel burned slower than DRIVE_KMH; a trip kept without it: what it burned standing */
+const slowFuel = (tr) => (isNum(tr.lSlow) ? tr.lSlow : tr.lIdle || 0);
 const valid = (tr) => tr && isNum(tr.start) && isNum(tr.end) && isNum(tr.km) && isNum(tr.l);
 function add(a, tr) {
-    a.n++; a.km += tr.km; a.l += tr.l;
+    a.n++; a.km += tr.km; a.l += tr.l; a.lSlow += slowFuel(tr);
     if (tr.price) a.cost += tr.l * tr.price; else a.lNp += tr.l;
 }
 
@@ -57,7 +66,7 @@ class Trips {
         if (!this.cur) {
             this.last = now;
             if (!on && !moving) return { started, ended };
-            this.cur = { start: now, end: now, km: 0, l: 0, lIdle: 0, driveMs: 0, idleMs: 0, noFuelMs: 0, vmax: 0,
+            this.cur = { start: now, end: now, km: 0, l: 0, lIdle: 0, lSlow: 0, driveMs: 0, idleMs: 0, noFuelMs: 0, vmax: 0,
                 odo0: num(x.odo), odo1: num(x.odo), tank0: num(x.tank), tank1: num(x.tank), src: {} };
             this.ver++;
             return { started: true, ended };
@@ -74,6 +83,7 @@ class Trips {
         if (isNum(x.lph) && x.lph >= 0) {
             const l = x.lph * dt / 3600000;
             c.l += l;
+            if (v < DRIVE_KMH) c.lSlow = slowFuel(c) + l;      // (before lIdle: what a trip going on without it starts from)
             if (!moving) c.lIdle += l;
             if (x.src) c.src[x.src] = 1;
         } else if (on) c.noFuelMs += dt;
@@ -87,7 +97,7 @@ class Trips {
         this.cur = null; this.ver++;
         if (!c || (c.km < 0.1 && c.l < 0.05)) return null;
         const tr = {
-            start: c.start, end: c.end, km: round(c.km, 3), l: round(c.l, 4), lIdle: round(c.lIdle, 4),
+            start: c.start, end: c.end, km: round(c.km, 3), l: round(c.l, 4), lIdle: round(c.lIdle, 4), lSlow: round(slowFuel(c), 4),
             driveMs: c.driveMs, idleMs: c.idleMs, noFuelMs: c.noFuelMs, vmax: round(c.vmax, 1),
             odo0: c.odo0, odo1: c.odo1, tank0: c.tank0, tank1: c.tank1, price: this.price || null, src: Object.keys(c.src || {}).join('+') || null,
         };
@@ -110,7 +120,7 @@ class Trips {
     }
 
     /**
-     * A total: { n, km, l, cost } (cost null when there is fuel without a price). kind: 'last' (the last
+     * A total: { n, km, l, lSlow, cost } (cost null when there is fuel without a price). kind: 'last' (the last
      * KEEP trips), 'today', 'week' (7 days), 'month' (30 days), 'all'; all but 'last' with the trip going on.
      */
     total(kind, now) {
@@ -120,10 +130,10 @@ class Trips {
         else Object.keys(this.days).forEach((d) => { if (d >= from) SUMS.forEach((k) => { out[k] += this.days[d][k] || 0; }); });
         const c = this.cur;
         if (c && kind !== 'last' && (kind === 'all' || dayKey(c.start) >= from)) {
-            out.n++; out.km += c.km; out.l += c.l; out.lNp += c.l;      // the trip going on: at the price now
+            out.n++; out.km += c.km; out.l += c.l; out.lNp += c.l; out.lSlow += slowFuel(c);      // the trip going on: at the price now
         }
         const cost = out.cost + (this.price ? out.lNp * this.price : 0);
-        return { n: out.n, km: out.km, l: out.l, cost: out.lNp > 1e-9 && !this.price ? null : cost };
+        return { n: out.n, km: out.km, l: out.l, lSlow: out.lSlow, cost: out.lNp > 1e-9 && !this.price ? null : cost };
     }
 
     toJSON() {
@@ -131,7 +141,39 @@ class Trips {
     }
 }
 
+/**
+ * A counter's readings to a total for the drive. 'rise': the DME's misfire counters count over a moving window
+ * (they rise and fall back), so each increase since the last reading is added and a drop (the window moved on)
+ * adds nothing. 'onset': a flag (knock detected): each change from 0 to set counts once. Readings are polled:
+ * misfires are caught by the window, but a knock flag set and cleared again between two reads is missed.
+ */
+class Counts {
+    constructor() { this.reset(); }
+    /** byHand: the Reset button (a 'cycle' count then starts from its next reading, not from the engine unit's count) */
+    reset(now, byHand) { this.last = {}; this.n = {}; this.since = now || Date.now(); this.hand = !!byHand; this.ver = (this.ver || 0) + 1; }
+    feed(key, mode, v) {
+        if (!isNum(v)) return this.get(key);
+        const last = this.last[key];
+        this.last[key] = v;
+        // 'cycle' (#344): the engine unit's own count of its driving cycle (it only goes up, 0 again at the next engine
+        // start): its first reading of a drive is that drive's so far; after the Reset button, nothing yet
+        if (last === undefined && mode === 'cycle' && !this.hand && this.n[key] === undefined) { this.n[key] = v; if (v) this.ver++; }
+        else if (last === undefined) this.n[key] = this.n[key] || 0;
+        else if (mode === 'onset' ? !last && v : v > last) { this.n[key] = (this.n[key] || 0) + (mode === 'onset' ? 1 : v - last); this.ver++; }
+        return this.n[key];
+    }
+    get(key) { return this.n[key] || 0; }
+    /** a total to start from (the demo car's drive so far) */
+    set(key, n) { this.n[key] = n; this.ver++; }
+    has(key) { return this.n[key] !== undefined; }
+    /** of an entry's keys, best first, the one its total is counted on this drive (null: none yet): one answer missed must
+     *  not move the entry to its next counter, which counts something else (#344) */
+    held(keys) { const k = keys.find((x) => this.has(x)); return k === undefined ? null : k; }
+}
+
 /** l/100 km of a distance and its fuel, null below 1 km */
 const per100 = (km, l) => (km >= 1 ? l / km * 100 : null);
+/** l/100 km of a trip or a total while driving: without the fuel burned slower than DRIVE_KMH; null below 1 km */
+const drivePer100 = (tr) => (tr.km >= 1 ? Math.max(0, tr.l - slowFuel(tr)) / tr.km * 100 : null);
 
-module.exports = { Trips, END_MS, KEEP, DAYS, PRICE, dayKey, per100 };
+module.exports = { Trips, Counts, END_MS, KEEP, DAYS, PRICE, dayKey, per100, drivePer100, slowFuel };

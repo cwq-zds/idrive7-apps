@@ -117,7 +117,8 @@ class Display {
         this.sheet = null;                           // sheet.js page drawn over the app's (openSheet)
         this.ccuLast = null;                         // last controller state (knob counter, press, push), the renderer's
         this.ccuCarLast = null;                      // the same from the car's own messages (FrontCCU)
-        this.ownHidden = new Set();                  // more bar buttons left out where the kit runs the screen (hideButton)
+        this.ownHidden = new Map();                  // more bar buttons left out where the kit runs the screen (hideButton): id -> when
+        this.onlyWhen = new Map();                   // bar buttons of one theme (showButton): id -> when
         G.onConfirm(() => { this.lastWords = null; this.tickHandlers.forEach((fn) => fn()); });   // a reset asks / runs out
         const canvasScreens = (spec.screens || []).filter((s) => s.kind === 'canvas');
         this.screen = canvasScreens[0] || null;
@@ -215,6 +216,7 @@ class Display {
         G.onLayerDrop((id) => { if (this.gpu) this.gpu.dropLayer(id); });
         gpu.connect();
         if (this.grabbing) gpu.grab(true);
+        if (this.wheeling) gpu.wheel(true);
     }
 
     /**
@@ -256,6 +258,14 @@ class Display {
         }, this.log).then((s) => this.log.info('display: the car\'s controller messages ' + (s && s.error ? 'unavailable: ' + s.error : 'in use (no controller gate)')),
             (e) => this.log.warn('display: the car\'s controller messages: ' + (e && e.message)));
     }
+
+    /** The steering wheel's menu button and roller held from the HMI while on (kit/runtime/wheel.js), shown or not. */
+    wheel(on) {
+        this.wheeling = !!on;
+        if (this.gpu) this.gpu.wheel(this.wheeling);
+    }
+    /** the renderer can hold the wheel (its gate has the wheel part): true / false, null while not known yet */
+    wheelAvailable() { const g = this.gpu; return g && g.native && g.info ? !!g.info.wheel : null; }
 
     /** the iDrive controller to this app alone while on (GPU renderer + mgu-inputgate.so needed) */
     grab(on) {
@@ -323,7 +333,11 @@ class Display {
         if (!this.sheet) this.saved = this.app;          // the app's last frame, back when the sheet closes
         this.sheetHead = false;
         this.sheet = sheet; this.sheetDown = -1;
-        if (!this.sheetTimer) this.sheetTimer = setInterval(() => this._paintSheet(), 33);   // scrolling glides
+        if (!this.sheetTimer) this.sheetTimer = setInterval(() => {
+            // while something glides; else once a second, for what changed behind it
+            if (this.sheet && this.sheet.moving && !this.sheet.moving() && Date.now() - this.sheetAt < 1000) return;
+            this._paintSheet();
+        }, 33);
         this._paintSheet();
         return true;
     }
@@ -350,6 +364,7 @@ class Display {
         if (!this.active() || !this.place.full) return;
         const L = this.last, sc = this.place.scale;
         if (!L) return;
+        this.sheetAt = Date.now();
         const r = this.sheetRec && this.sheetRec.textScale === sc ? this.sheetRec : (this.sheetRec = new Recorder(PAGE.w, PAGE.h, { textScale: sc }));
         r.reset();
         r.extra = this.place.extra || 0;
@@ -493,6 +508,16 @@ class Display {
                 return;
             }
         }
+        // a slider on the page (gauges.js slider): the same, its own setter runs with every move
+        if (this.own() && !this.sheet && (phase === 1 || this.sliding)) {
+            if (phase === 1) this.sliding = (this.pageSlides || []).find(inside) || null;
+            const s = this.sliding;
+            if (s) {
+                if (phase === 1) { this.ownDown = null; this.downAt = null; } else if (phase === 3) this.sliding = null;
+                try { s.at(x, phase); } catch (e) { this.log.error('slider', e); }
+                return;
+            }
+        }
         if (this.own()) {
             const pl = this.place, sx = x * pl.scale + pl.ox, sy = y * pl.scale + pl.oy;
             const bar = sy >= pl.h - this.barH() ? this.buttons().find((b) => sx >= b.x - this.barOff - pl.x && sx < b.x - this.barOff - pl.x + b.w) : null;
@@ -518,7 +543,7 @@ class Display {
                 }
                 if (this.sheet && this.sheet.scroll && !bar && this.downAt) {
                     if (!this.dragging && Math.abs(y - this.downAt.y) > 14) this.dragging = true;
-                    if (this.dragging) { this.sheet.scroll(this.lastY - y); this._paintSheet(); }
+                    if (this.dragging) { this.sheet.scroll(this.lastY - y, this.downAt.x); this._paintSheet(); }
                 }
                 this.lastY = y;
             } else if (phase === 3) {
@@ -593,7 +618,7 @@ class Display {
         const hide = this.ownable() && !this.blocked;
         if (this.hmiBarHidden === hide) return;
         this.hmiBarHidden = hide;
-        (this.screen.buttons || []).forEach((b) => { if (this.ui.visible) this.ui.visible(b[0], !hide); });
+        (this.screen.buttons || []).forEach((b) => { if (this.ui.visible) this.ui.visible(b[0], !hide && this._offered(b[0])); });
     }
 
     layout() {
@@ -658,6 +683,13 @@ class Display {
         // (only a real change: hideButton places again for every button it hides)
         const key = JSON.stringify([pl, this.own(), this.screen ? this.buttons().map((b) => b.id) : []]);
         if (key !== this.layoutKey) { this.layoutKey = key; this._layoutChanged(); }
+    }
+    /** Another theme: its buttons in the bar, and the app draws again although its data is the same. */
+    relaid() {
+        this._btns = null;
+        if (this.onlyWhen.size) { this.hmiBarHidden = null; this._hmiBar(); }
+        if (this.place) this._place();
+        this._layoutChanged();
     }
     /** Apps that draw only on changes draw again: the last frame has the old layout (bar, header, place). */
     _layoutChanged() { this.layoutHandlers.forEach((fn) => { try { fn(); } catch (e) { this.log.error('layout', e); } }); }
@@ -737,7 +769,7 @@ class Display {
         if (!(r instanceof Recorder)) return softImage(name, r);
         if (r.chrome && r.chrome.tabs) this.tabInfo = r.chrome.tabs;
         else if (r.tabInfo) this.tabInfo = r.tabInfo;
-        if (!this.sheet) { this.pageTargets = r.targets || []; this.pageScroll = r.scroll && typeof r.scroll === 'object' ? r.scroll : !!r.scroll; }
+        if (!this.sheet) { this.pageTargets = r.targets || []; this.pageSlides = r.slides || []; this.pageScroll = r.scroll && typeof r.scroll === 'object' ? r.scroll : !!r.scroll; }
         // a sheet is over the page: the app's frames wait (the last one comes back when it closes)
         if (this.sheet && this.active() && this.place.full) {
             if (r.chrome) this.saved = Object.assign({}, this.saved || {}, {
@@ -912,7 +944,9 @@ class Display {
         // the page button (or row) the controller is on, and one just pressed
         const k = pl.scale, onPage = (key) => !this.sheet && key && (this.pageTargets || []).find((q) => 'tgt:' + q.key === key);
         const age = Date.now() - this.pressedT, pt = onPage(this.focusKey), pp = age < PRESS_MS && onPage(this.pressed);
-        if (pp) {
+        if (pp && pp.look === 'line') {
+            c.alpha(1 - age / PRESS_MS).rampRect(pp.x * k + pl.ox, pp.y * k + pl.oy, pp.w * k, pp.h * k, 0, ['#ffffff50', '#ffffff24', '#ffffff00']).alpha(1);
+        } else if (pp) {
             // lit at once and fading; a ring in the selection colour spreading from it and fading (as the Store's)
             const px = pp.x * k + pl.ox, py = pp.y * k + pl.oy, pw = pp.w * k, ph = pp.h * k, pr = (pp.r != null ? pp.r : pp.h / 2) * k;
             const f = age / PRESS_MS, d = (2 + 14 * f) * k;
@@ -925,7 +959,13 @@ class Display {
         if (sb === true) c.strokeRoundRect(hx + 6, FULL.headH + 6, W - hx - 12, H - this.barH() - FULL.headH - 12, 14, 3, G.withAlpha(t.sel || t.accent, 0.8));
         else if (sb && sb.bar) c.roundRect((sb.bar.x - 2) * k + pl.ox, sb.bar.y * k + pl.oy, (sb.bar.w + 4) * k, sb.bar.h * k, (sb.bar.w / 2 + 2) * k, t.sel || t.accent);
         // the controller's mark: a white ring in a halo of the theme's colour (clear on a filled button too), the button lifted a little
-        if (pt) {
+        if (pt && pt.look === 'line') {
+            // an open row or a flat button: lit a little, lines of light above and below, a bright edge on the left
+            const fx = pt.x * k + pl.ox, fy = pt.y * k + pl.oy, fw = pt.w * k, fh = pt.h * k;
+            c.rampRect(fx, fy, fw, fh, 0, ['#ffffff24', '#ffffff12', '#ffffff00']);
+            c.rampRect(fx, fy, fw, 2, 0, ['#ffffff', '#ffffffb0', '#ffffff00']).rampRect(fx, fy + fh - 2, fw, 2, 0, ['#ffffff', '#ffffffb0', '#ffffff00']);
+            c.fillRect(fx - 1, fy, 5, fh, '#ffffff');
+        } else if (pt) {
             const S = t.sel || t.accent, fx = pt.x * k + pl.ox, fy = pt.y * k + pl.oy, fw = pt.w * k, fh = pt.h * k, fr = (pt.r != null ? pt.r : pt.h / 2) * k;
             c.roundRect(fx, fy, fw, fh, fr, G.withAlpha('#ffffff', 0.08));
             c.strokeRoundRect(fx - 8, fy - 8, fw + 16, fh + 16, fr + 8, 6, G.withAlpha(S, 0.55));
@@ -947,6 +987,14 @@ class Display {
         if (hx > 0) c.clip(0, 0, hx, HMI.colEnd - pl.y).clear(0).noclip();
         drawCredit(c, W - 18, FULL.headH + 17);
         r.xf(1, 0, 0).append(c).xf();
+    }
+
+    refreshLanguage() {
+        this._btns = null;
+        if (this.screen) {
+            this._scroll();
+            this._repaint();
+        }
     }
 
     /** A bar button's text changed (ui.text): its width, and so the bar's layout, follow. */
@@ -984,8 +1032,8 @@ class Display {
         return this.ownable() && !this.buttons().length ? 0 : FULL.barH;
     }
     /** Leave bar button id out where the kit runs the screen (the app draws it on the page there). */
-    hideButton(id) {
-        this.ownHidden.add(id); this._btns = null;
+    hideButton(id, when) {
+        this.ownHidden.set(id, when || (() => true)); this._btns = null;
         if (this.place) this._place();
     }
     /** Header height: 0 for "chrome": false (the app draws the whole screen itself, e.g. a game). */
@@ -996,13 +1044,17 @@ class Display {
      * the screen, the bar is its own: the page buttons are left out (the tabs, touched or pushed to
      * with the controller, turn the pages); they stay in the HMI's bar for the other paths.
      */
+    /** showButton(id, when): bar button id only while when() says so, in the kit's bar and the HMI's. */
+    showButton(id, when) { this.onlyWhen.set(id, when); this._btns = null; this.hmiBarHidden = null; this._hmiBar(); }
+    _offered(id) { const when = this.onlyWhen.get(id); return !when || !!when(); }
+
     buttons() {
         const own = this.ownable();
         if (this._btns && this._btnsOwn === own) return this._btns;
         this._btnsOwn = own;
         const m = new Recorder(1, 1);
         let x = HMI.btn.x;
-        this._btns = (this.screen.buttons || []).filter((b) => !own || (PAGER.indexOf(b[0]) < 0 && b[0] !== 'BTN_SETTINGS' && !this.ownHidden.has(b[0]))).map((b) => {
+        this._btns = (this.screen.buttons || []).filter((b) => this._offered(b[0]) && (!own || (PAGER.indexOf(b[0]) < 0 && b[0] !== 'BTN_SETTINGS' && !(this.ownHidden.has(b[0]) && this.ownHidden.get(b[0])())))).map((b) => {
             const label = this.labels[b[0]] != null ? this.labels[b[0]] : String(b[1] || b[0]);
             const w = Math.round(m.textWidth(label, HMI.btn.size, { font: 'label' }) * HMI.btn.k) + HMI.btn.pad;
             const r = { id: b[0], label, x, w };

@@ -2,9 +2,11 @@
 
 <h1 align="center">Idrive Custom Apps</h1>
 
+<h3 align="center">Your BMW's iDrive 7 screen, at a true 60 fps.</h3>
+
 <p align="center">
-  <b>Custom apps for the BMW MGU head unit (iDrive 7), drawn by their own GPU render engine at a true 60 fps.</b><br>
-  Plus a complete kit to build your own.
+  16 custom apps for the BMW MGU head unit, drawn by their own GPU render engine,<br>
+  plus a complete kit to build your own.
 </p>
 
 <p align="center">
@@ -15,27 +17,35 @@
 </p>
 
 <p align="center">
-  <img src="docs/media/redline.gif" alt="Redline: full-screen rev bar, shift lights and gear, animated at 60 fps" width="100%">
+  <img src="docs/media/hero.webp" alt="The apps on the head unit's screen, one after another: Redline, M Vitals, Redline's HUD looks, G-Force, Ambient config, Drag Timer and Doom" width="100%">
 </p>
 
 <p align="center">
-  <img src="docs/media/redline-hud.webp" alt="Redline on the windscreen head-up display: Comfort set up as a small Pill in the corner on the HUD looks page, Sport flicking through the layouts, graded shifts, then the tyre widget and directions in the corner" width="100%"><br>
-  <sub>Redline on the head-up display, set up on the centre screen. <a href="docs/media/redline-hud.mp4">Watch in HD</a></sub>
+  <b><a href="#2-installation-a-b-or-c">Install</a></b> &nbsp;·&nbsp;
+  <b><a href="#gallery">Gallery</a></b> &nbsp;·&nbsp;
+  <b><a href="#1-the-apps">The apps</a></b> &nbsp;·&nbsp;
+  <b><a href="#not-a-png-slideshow-a-custom-render-engine">The render engine</a></b> &nbsp;·&nbsp;
+  <b><a href="#6-writing-your-own-app">Build your own</a></b>
 </p>
 
-Real electric range, battery health and a charge log for plug-in hybrids, and live battery
-power, cell temperatures and climate power use. A sport cluster with
-boost, fuel pressures, ignition timing, misfires and tyre data. Shift lights and a full-screen
-tach, also on the windscreen head-up display, a virtual dyno, brake and drag timers, a G-meter, an oil warm-up guide, a fault-code
-scanner / cleaner, the car's service items, live data and a trip computer, ambient light colours by driving mode, exhaust
-flap control, a ZF 8HP gearbox monitor, and Doom for when you're parked. They run on the car's own app platform, use the HMI's real buttons and
-settings menus, read live vehicle data and survive reboots. Everything can be removed again
-with one command.
+<table>
+<tr><td><b>Drive</b></td><td>A sport cluster with boost, fuel pressures, ignition timing and misfires. A full-screen tach with shift lights, also on the windscreen head-up display.</td></tr>
+<tr><td><b>Measure</b></td><td>Virtual dyno, drag timer, brake test, G-meter.</td></tr>
+<tr><td><b>Look after</b></td><td>Fault codes of every control unit, service items, oil warm-up, a ZF 8HP gearbox monitor, live data and a trip computer.</td></tr>
+<tr><td><b>Electric</b></td><td>Real electric range, battery health, every cell's voltage and a charge log.</td></tr>
+<tr><td><b>Personalise</b></td><td>Ambient light in any colour, by driving mode or animated. Exhaust flap control, flex fuel, and Doom for when you're parked.</td></tr>
+</table>
+
+They run on the car's own app platform, use the HMI's real buttons and settings menus, read live
+vehicle data and survive reboots. Everything can be removed again with one command.
 
 > **Disclaimer.** This is an unofficial hobby project. It is not affiliated with, endorsed by
 > or supported by BMW AG. You modify your own head unit at your own risk. Use the apps parked
 > or on a closed track, and keep your eyes on the road. The Fault Scanner can clear fault
 > memories in every control unit of the car, so read the codes first.
+
+**Installing:** three ways, from [iDrive 7 apps installed for you](https://idriveapps.com/) by
+iDriveApps to building it yourself. See [Installation: A, B or C](#2-installation-a-b-or-c).
 
 ---
 
@@ -55,8 +65,8 @@ its own compositor layer, in step with the display's refresh. Result: **a true 6
 needles and bars that glide instead of jump.
 
 <p align="center">
-  <img src="docs/media/compare.gif" alt="The same Redline frames shown at 10 fps (PNG path) and at full rate (GPU engine)" width="80%"><br>
-  <sub>Top: the same frames held at 10 fps, the PNG path's typical rate. Bottom: every frame, as the engine draws them.</sub>
+  <img src="docs/media/compare.webp" alt="The same Redline pull twice: on top as PNG pictures at about 5 fps, stuttering and late; below drawn by the GPU engine at 60 fps" width="100%"><br>
+  <sub>The same pull, twice. The PNG path manages 4-15 fps depending on the picture; the top half is a simulation of it at about 5. The bottom half is every frame, as the engine draws them.</sub>
 </p>
 
 | | Stock way: PNG images | `mgu-renderd` |
@@ -91,79 +101,84 @@ More in [How apps draw](#44-how-apps-draw-remote-hmi-rhmi) and [`kit/renderd`](k
 
 ## Gallery
 
+### On the road
+
+<p align="center">
+  <img src="docs/media/redline-windscreen.webp" alt="Redline on the windscreen head-up display over a night road: the Standard, Arc, Ramp, Dial and VFD layouts, shift lights, shift grades and a knock warning" width="100%"><br>
+  <sub><b>Redline</b> on the windscreen head-up display: the app's own HUD picture over a drawn road. The speed and the sign stand in for BMW's own HUD items.</sub>
+</p>
+
 <table>
 <tr>
-<td width="50%"><img src="docs/screens/redline.png" alt="Redline"><br><b>Redline</b>: Live Cockpit rev bar, big gear, shift scoring</td>
-<td width="50%"><img src="docs/media/redline_hud.gif" alt="Redline on the windscreen HUD: Standard, Arc, Ramp and Dial layouts on the demo drive"><br><b>Redline</b> on the windscreen HUD (cluster-render): shift lights early by your reaction time, gear, grades and readouts; Standard and the M-style Arc, Ramp and Dial</td>
+<td width="50%" valign="top"><img src="docs/media/redline.webp" alt="Redline pulling through the gears" width="100%"><br><b>Redline</b><br><sub>Live Cockpit rev bar, shift lights, big gear, every shift graded</sub></td>
+<td width="50%" valign="top"><img src="docs/media/redline_hud.webp" alt="Redline, HUD looks page: tapping through the layouts" width="100%"><br><b>Redline, HUD looks</b><br><sub>Nine head-up layouts, picked and edited by picture with a live preview</sub></td>
 </tr>
 <tr>
-<td><img src="docs/screens/redline_hud.png" alt="Redline's HUD looks page"><br><b>Redline</b> HUD: nine layouts, picked and edited by picture on the app's HUD looks page</td>
-<td><img src="docs/media/m_vitals.gif" alt="M Vitals engine page"><br><b>M Vitals</b>: rpm, boost, speed + gear, power, torque</td>
-</tr>
-<tr>
-<td><img src="docs/media/m_vitals_chassis.gif" alt="M Vitals chassis page"><br><b>M Vitals</b>: g-force, tyre pressures + temperatures, xDrive split</td>
-<td><img src="docs/screens/m_vitals_fuel.png" alt="M Vitals fuel and ignition page"><br><b>M Vitals</b>: intake air, HPFP / LPFP fuel pressure, ignition timing, boost and air charge targets, misfires per cylinder</td>
-</tr>
-<tr>
-<td><img src="docs/media/gforce.gif" alt="G-Force"><br><b>G-Force</b>: friction circle with trail, grip envelope, peaks, records</td>
-<td><img src="docs/media/draggy.gif" alt="Drag Timer"><br><b>Drag Timer</b>: live speed trace, splits, ¼ mile</td>
-</tr>
-<tr>
-<td><img src="docs/media/brake_test.gif" alt="Brake Test"><br><b>Brake Test</b>: 100-0 distance, deceleration trace, fade</td>
-<td><img src="docs/media/warmup.gif" alt="Warm-Up"><br><b>Warm-Up</b>: time to working temperature, safe rev limit</td>
-</tr>
-<tr>
-<td><img src="docs/screens/dyno.png" alt="Virtual Dyno"><br><b>Virtual Dyno</b>: power and torque curve from a pull, against the engine computer's torque</td>
-<td><img src="docs/screens/dtc_scanner.png" alt="Fault Scanner"><br><b>Fault Scanner</b>: fault codes of every control unit, with their texts; Check Control messages</td>
-</tr>
-<tr>
-<td><img src="docs/screens/ambient_config.png" alt="Ambient config, colour page"><br><b>Ambient config</b>: any colour on the colour ring, whole car or upper / lower lights, brightness; driving-mode colours, animations and favourites</td>
-<td><img src="docs/screens/service.png" alt="Service"><br><b>Service</b>: service requirements, next service, details per item; an Engine page with oil life, spark plugs, engine hours and the particulate filter</td>
-</tr>
-<tr>
-<td><img src="docs/screens/zf8hp.png" alt="Transmission Config, live page"><br><b>Transmission Config</b> (ZF 8HP, experimental): live oil and electronics temperatures, gear, shaft speeds, converter clutch</td>
-<td><img src="docs/screens/zf8hp_clutches.png" alt="Transmission Config, clutch adaptations"><br><b>Transmission Config</b>: clutch fill adaptations A–E, shift maps, temperature history</td>
-</tr>
-<tr>
-<td><img src="docs/screens/edrive.png" alt="eDrive"><br><b>eDrive</b>: real electric range, battery charge, last charge, this drive</td>
-<td><img src="docs/screens/edrive_log.png" alt="eDrive charge log"><br><b>eDrive</b>: charge log with cost and totals</td>
-</tr>
-<tr>
-<td><img src="docs/screens/edrive2.png" alt="eDrive energy page"><br><b>eDrive</b>: live battery usage, regen, where the power goes now</td>
-<td><img src="docs/screens/edrive2_battery.png" alt="eDrive battery page"><br><b>eDrive</b>: battery health, every cell's voltage, temperature</td>
-</tr>
-<tr>
-<td><img src="docs/screens/edrive_48v.png" alt="eDrive on a 48 V mild hybrid"><br><b>eDrive</b> on a 48 V mild hybrid: the 48 V battery, the DC/DC converter and the 12 V battery</td>
-<td><img src="docs/screens/edrive_12v.png" alt="eDrive without a hybrid system"><br><b>eDrive</b> without a hybrid system: the 12 V battery's charge from the DME with Ah left, what it is doing (charging, regen, supplying), voltage, this drive's regen and charging time</td>
-</tr>
-<tr>
-<td><img src="docs/screens/edrive_12v_history.png" alt="eDrive 12 V history"><br><b>eDrive</b> without a hybrid system, History: the last hour's voltage and charge, the charge the car recorded and the time per charge band</td>
-<td><img src="docs/screens/live_data.png" alt="Live Data, a screen of gauges"><br><b>Live Data</b>: a screen of your own, sport-display bar and numbers</td>
-</tr>
-<tr>
-<td><img src="docs/screens/live_data_dial.png" alt="Live Data, dial layout"><br><b>Live Data</b>: the same screen as a dial and two numbers</td>
-<td><img src="docs/screens/live_data_signals.png" alt="Live Data, car signals"><br><b>Live Data</b>: every signal the car sends the head unit, live</td>
-</tr>
-<tr>
-<td><img src="docs/screens/live_data_engine.png" alt="Live Data, engine values"><br><b>Live Data</b>: the engine unit's values in groups, read live</td>
-<td><img src="docs/screens/live_data_trips.png" alt="Live Data, trips"><br><b>Live Data</b>: the trip computer, distance, fuel and cost per trip</td>
-</tr>
-<tr>
-<td><img src="docs/screens/live_adjustments.png" alt="Engine Config, exhaust flap"><br><b>Engine Config</b>: exhaust flap open, closed, handed back to the car (OEM) or following the driving mode (Sport open, Eco Pro closed), held against the DME's timeout</td>
-<td><img src="docs/screens/live_adjustments_closed.png" alt="Engine Config, exhaust flap closed"><br><b>Engine Config</b>: flap closed, the selected mode in red; Close handed back to the car above a set engine speed</td>
-</tr>
-<tr>
-<td><img src="docs/screens/live_adjustments_map.png" alt="Engine Config, engine map"><br><b>Engine Config</b> (tuned DME, experimental): engine map 1–4, Max Cooling, burbles and Active Sound as tabs, for the tuning software picked in Settings (shown here without a car)</td>
-<td><img src="docs/screens/doom.png" alt="Doom"><br><b>Doom</b>: Freedoom in full resolution across the whole screen, on the iDrive controller, saves itself</td>
+<td width="50%" valign="top"><img src="docs/media/m_vitals.webp" alt="M Vitals engine page" width="100%"><br><b>M Vitals</b><br><sub>Rpm, boost, speed and gear, power, torque, with peaks</sub></td>
+<td width="50%" valign="top"><img src="docs/media/m_vitals_pages.webp" alt="M Vitals: fuel and ignition, thermals, chassis" width="100%"><br><b>M Vitals, more pages</b><br><sub>Fuel pressures, ignition timing, boost against target, misfires; temperatures; tyres, g-force and xDrive split</sub></td>
 </tr>
 </table>
 
-<sub>Every animation is recorded offline from the app's built-in demo drive through the engine's
-own drawing code (`mgu-renderd --replay`, see [6.3](#63-preview-build-deploy)), over the HMI's
-back arrow and status icons, in the default M Tricolour theme, as the car shows them: pages and
-Settings as tabs in the header, no button bar. GIFs play at 50 fps at most;
-the car shows 60. Every app also has M Red, Ice White and Night Amber themes. In the car the
-same screens show live data.</sub>
+### Against the clock
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/media/draggy.webp" alt="Drag Timer finishing a run" width="100%"><br><b>Drag Timer</b><br><sub>Live speed trace, splits, ⅛ and ¼ mile, best times</sub></td>
+<td width="50%" valign="top"><img src="docs/media/dyno.webp" alt="Virtual Dyno recording a pull" width="100%"><br><b>Virtual Dyno</b><br><sub>Power and torque curve from one pull, against the engine computer's torque</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/media/gforce.webp" alt="G-Force in corners" width="100%"><br><b>G-Force</b><br><sub>Friction circle with a trail, grip envelope, peaks and records</sub></td>
+<td width="50%" valign="top"><img src="docs/media/brake_test.webp" alt="Brake Test during a hard stop" width="100%"><br><b>Brake Test</b><br><sub>100-0 distance, deceleration trace, brake fade</sub></td>
+</tr>
+</table>
+
+### Colour and sound
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/media/ambient_config.webp" alt="Ambient config: a finger on the colour ring, then the animations" width="100%"><br><b>Ambient config</b><br><sub>Any colour, for the whole car or upper and lower lights; driving-mode colours, animations, favourites</sub></td>
+<td width="50%" valign="top"><img src="docs/media/engine_config.webp" alt="Engine Config: engine map and its names, burbles, Max Cooling, exhaust flap, valet, xDrive, xDrive live, data log and active sound" width="100%"><br><b>Engine Config</b><br><sub>Exhaust flap open, closed, back to the car or by driving mode. On a tuned DME: engine map with names of your own, burbles, Max Cooling, valet and active sound, as far as the tuning software has them. xDrive off and on, its live view, and a data log for your phone (experimental)</sub></td>
+</tr>
+</table>
+
+### Looking after the car
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/media/dtc_scanner.webp" alt="Fault Scanner scanning, then a fault in detail" width="100%"><br><b>Fault Scanner</b><br><sub>Fault codes of every control unit with their texts, the most important first, new and returned ones marked</sub></td>
+<td width="50%" valign="top"><img src="docs/media/service.webp" alt="Service: requirements, engine, intervals, wheels, battery" width="100%"><br><b>Service</b><br><sub>What is due and when, oil life, spark plugs, particulate filter, wheels, your own intervals</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/media/live_data.webp" alt="Live Data: gauges, signals and engine values" width="100%"><br><b>Live Data</b><br><sub>Gauge screens of your own, every signal the car sends, engine values, trips, a log to USB</sub></td>
+<td width="50%" valign="top"><img src="docs/media/warmup.webp" alt="Warm-Up: temperatures rising" width="100%"><br><b>Warm-Up</b><br><sub>Minutes to working temperature, a safe rev limit, turbo cool-down</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/media/zf8hp.webp" alt="Transmission Config: live values, clutches, shift maps" width="100%"><br><b>Transmission Config</b><br><sub>ZF 8HP (experimental): live temperatures and speeds, clutch adaptations, shift maps</sub></td>
+<td width="50%" valign="top"><img src="docs/media/flex_fuel.webp" alt="Flex Fuel: ethanol content, fill-up planner, history" width="100%"><br><b>Flex Fuel</b><br><sub>Ethanol content, a fill-up planner, E% history, ready for a pull or not</sub></td>
+</tr>
+</table>
+
+### Electric
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/media/edrive.webp" alt="eDrive on a plug-in hybrid: range, energy, battery, charge log" width="100%"><br><b>eDrive</b><br><sub>Real electric range, live power and regen, every cell, a charge log with cost</sub></td>
+<td width="50%" valign="top"><img src="docs/media/edrive_batteries.webp" alt="eDrive on a 48 V mild hybrid and on a car with only a 12 V battery" width="100%"><br><b>eDrive without a plug</b><br><sub>The 48 V system of a mild hybrid, or the 12 V battery and its history</sub></td>
+</tr>
+</table>
+
+### And when you're parked
+
+<p align="center">
+  <img src="docs/media/doom.webp" alt="Doom across the whole head unit screen: two fights from Freedoom's built-in demo" width="100%"><br>
+  <sub><b>Doom</b>: Freedoom in full resolution across the whole screen, played with the iDrive controller, saves itself. This is one of the game's own built-in demos.</sub>
+</p>
+
+<sub>Every animation is recorded offline from the app's built-in demo data through the engine's own
+drawing code (`mgu-renderd --replay`, see [6.3](#63-preview-build-deploy)), over the HMI's back arrow
+and status icons, in the default M Tricolour theme. Ambient config had a simulated set of a G20's lights to colour; Engine Config had a simulated car that answers its commands; the white dot is a finger. The gallery plays at 30 fps (Doom at its own 35) to keep the
+page light; the car shows 60. Every app also has M Red, Ice White and Night Amber themes. In the car
+the same screens show live data.</sub>
 
 ---
 
@@ -171,8 +186,8 @@ same screens show live data.</sub>
 
 - [Not a PNG slideshow](#not-a-png-slideshow-a-custom-render-engine) · [Gallery](#gallery)
 1. [The apps](#1-the-apps)
-2. [What you need](#2-what-you-need)
-3. [Quick start](#3-quick-start)
+2. [Installation: A, B or C](#2-installation-a-b-or-c)
+3. [Option C step by step](#3-option-c-step-by-step)
 4. [How the head unit works](#4-how-the-head-unit-works)
 5. [How the apps get onto the unit](#5-how-the-apps-get-onto-the-unit)
 6. [Writing your own app](#6-writing-your-own-app)
@@ -194,22 +209,51 @@ the unit and kept across reboots.
 
 | App | What it does |
 |---|---|
-| **Redline** | <b>On the centre screen</b><ul><li>Live Cockpit tach: rev bar, rpm, gear, speed and 12 shift lights.</li><li>Shift point: the lights, gear and a SHIFT prompt turn red (optional strobe and screen flash).</li><li>Grades every hand upshift aimed at the shift point (EARLY / SPOT ON / LATE / LIMITER), with a shift log and accuracy stats.</li><li>Cold-engine guard: a lower shift point until the oil is warm.</li><li>Diesel and petrol defaults, read from the car; any of them can be set by hand.</li></ul><b>On the windscreen HUD</b>, by <a href="https://github.com/biscotit">@biscotit</a> (experimental, needs <a href="https://github.com/robertnisipeanu/idrive-apps">cluster-render</a>)<ul><li>Shift lights timed to your reaction, the gear with D / S / M, downshift arrows (every gear you can drop, or the best one), shift grades and up to four readouts.</li><li>KNOCK when the engine pulls timing, and your launch time (0-100 km/h or 0-60 mph) against your best.</li><li>Nine layouts, including three after BMW M's own HUDs (F80 M3/M4, G80 M3/M4, E60 M5).</li><li>Colour schemes, shift-light styles and gear font, set up on the <i>HUD looks</i> page with a live preview.</li><li>One HUD for every mode, or a Sport HUD and a Comfort / Eco Pro HUD of its own (or none in Comfort).</li><li>While the phone rings, the tach gives way to BMW's call card and comes back 2 s after.</li></ul><b>It learns your car</b> (shown, frozen or reset on the <i>Learned</i> page)<ul><li>The real rev limit, from the limiter.</li><li>A shift point per gear, from the torque curve and gear ratios.</li><li>Your reaction time, so the lights flash early enough.</li><li>Shifts the gearbox makes in D / S aren't graded or learned from.</li></ul>Details in <a href="apps/redline/README.md">apps/redline/README.md</a>. |
-| **Virtual Dyno** | Do a full-throttle pull in one gear and get a power and torque curve, calculated from acceleration, car weight, air drag and rolling resistance. Settings for weight, body shape, drivetrain loss, hp/PS/kW and Nm/lb-ft/kgm. The rpm axis on Auto ends at 6000 for a diesel and 8000 for a petrol (*Engine* setting, as in Redline). Runs are saved; pin one as a baseline to see ± on every new pull. Optional overlay of the engine computer's own torque reading. |
+| **Redline** | <b>On the centre screen</b><ul><li>Live Cockpit tach: rev bar, rpm, gear, speed and 12 shift lights.</li><li>Shift point: the lights, gear and a SHIFT prompt turn red (optional strobe and screen flash).</li><li>Grades every hand upshift aimed at the shift point (EARLY / SPOT ON / LATE / LIMITER), with a shift log and accuracy stats.</li><li>Cold-engine guard: a lower shift point until the oil is warm; optionally a yellow shift band on the rev bar when warm.</li><li>Oil, coolant and intake air temperatures.</li><li>Diesel and petrol defaults, read from the car; any of them can be set by hand.</li></ul><b>On the windscreen HUD</b>, by <a href="https://github.com/biscotit">@biscotit</a> (experimental, needs <a href="https://github.com/robertnisipeanu/idrive-apps">cluster-render</a>)<ul><li>Shift lights timed to your reaction, the gear with D / S / M, downshift arrows (every gear you can drop, or the best one), shift grades and up to four readouts.</li><li>KNOCK when the engine pulls timing, and your launch time (0-100 km/h or 0-60 mph) against your best.</li><li>Nine layouts, including three after BMW M's own HUDs (F80 M3/M4, G80 M3/M4, E60 M5).</li><li>Colour schemes, shift-light styles and gear font, set up on the <i>HUD looks</i> page with a live preview.</li><li>One HUD for every mode, or a Sport HUD and a Comfort / Eco Pro HUD of its own (or none in Comfort).</li><li>While the phone rings, the tach gives way to BMW's call card and comes back 2 s after.</li></ul><b>It learns your car</b> (shown, frozen or reset on the <i>Learned</i> page)<ul><li>The real rev limit, from the limiter.</li><li>A shift point per gear, from the torque curve and gear ratios.</li><li>Your reaction time, so the lights flash early enough.</li><li>Shifts the gearbox makes in D / S aren't graded or learned from.</li></ul>Details in <a href="apps/redline/README.md">apps/redline/README.md</a>. |
+| **Virtual Dyno** | Do a full-throttle pull in one gear and get a power and torque curve, calculated from acceleration, car weight, air drag and rolling resistance. *Calculation*: as before 1.7 (the default: the acceleration sensor alone), or the 1.7 model, being tried on cars: the car's spinning parts (wheels and engine side, by the gear's ratio, so pulls in 2nd and 3rd agree), the road's slope (from the cruise just before the pull), and the acceleration sensor's shape anchored to the wheel speed over the whole pull (taking off the body's squat and the sensor's lag; the speed arrives only 10 times a second, too coarse for its own slope). Optionally corrected to standard air (SAE J1349 or DIN 70020, the pressure read from the engine computer while the Dyno screen shows); the engine computer's own torque gives the drivetrain loss it implies, to check yours against. `apps/dyno/physics.js` has the model; `kit/tools/test_dyno.js` checks it against a made-up car whose power is known, its signals timed as the car sends them. Settings for weight, body shape, drivetrain loss, hp/PS/kW and Nm/lb-ft/kgm. The rpm axis on Auto ends at 6000 for a diesel and 8000 for a petrol (*Engine* setting, as in Redline). Runs are saved; pin one as a baseline to see ± on every new pull (since 1.7 the first and last moments of a pull are left out in every mode, so a curve starts a little higher and ends a little lower than one saved before). Optional overlay of the engine computer's own torque reading. |
 | **Brake Test** | 100-0 and 200-0 km/h (or 60-0 and 100-0 mph): distance, time, peak deceleration and a deceleration trace. The start crossing is interpolated between samples, so results don't depend on the sample rate. Optionally, stops corrected to a flat road (the slope is read standing after the stop). A brake-fade chart compares your last stops and warns when distances grow. Bests plus full history. |
 | **Drag Timer** | Standing 0-50, 0-100, 100-200, 0-200 km/h (0-30, 0-60, 60-130, 0-100 mph), ⅛ and ¼ mile (plus 1000 m or ½ mile) with trap speeds; rolling 100-200 and 200-250 km/h (60-130 and 130-160 mph; 250-300 km/h as an option) timed from any pull, no stop needed; one custom speed window; the road's slope under every result, with downhill runs past the limit kept out of the best times; a Dragy-style VALID / INVALID verdict per run; the outside air with each run (temperature, pressure from the engine unit, density altitude) and optionally times corrected to standard air (SAE J1349) and to a flat road; top speed, elevation and upshifts per run; interpolated splits, optional one-foot rollout, a live speed trace, best times and run history. |
 | **G-Force** | Friction circle with a fading trail and a grip envelope that grows as you use more grip in each direction. Live lateral/longitudinal bars, session peaks per direction, time spent above 0.5 g, all-time records. The g numbers update at the *G-force display rate* (10 a second by default); the dot and trail move at full frame rate. |
 | **Warm-Up** | Oil and coolant gauges and a warm-up calculator: minutes and clock time until oil and coolant reach working temperature, from the measured warm-up rate (typical rates until enough is measured, "engine off" when a hybrid drives electric), projected on a temperature trend graph. A safe rev limit that rises with oil temperature (from the cold limit to the redline; both on Auto follow the *Engine* setting: diesel 3000 to 5000 rpm, petrol 3500 to 7000), and a turbo cool-down countdown after hard driving (high rpm or high power: 30 s to 3 min of gentle driving, depending on how long you drove hard). |
-| **M Vitals** | A sport cluster: rpm, boost (pressures in bar, psi or kPa), speed with the gear (D / S / M + number), power from the iDrive sport display (its % × your car's max power, so stock or tuned engines both read right; kW, hp or PS) and torque (Nm, lb-ft or kgm; in kgm the bar ends at the *Torque gauge max (kgm only)* setting, 100 kgm by default, e.g. 40 for a G20 320i like its factory sport display), coolant and oil temperature, g-forces and more, over several pages, with peak values.  A Fuel & ignition page shows intake air temperature (IAT), high-pressure fuel (HPFP / rail) and low-pressure fuel (LPFP) pressure, ignition timing, boost target against actual boost and requested against actual air charge (with a 5-minute trace of both, BMW DME DIDs 4AB0 / 580B / 480C / 5813 with OBD PID 0x70 as the fallback) and the misfire counter of every cylinder (this driving cycle, OBD service 06; on a V8 with two engine units bank 2's from the second unit), read from the DME over UDS / OBD (standard OBD data IDs, adjustable in `app.json` config.dme), plus how much warmer the intake air is than outside; the Thermals page adds the gearbox temperature from the gearbox unit (EGS, config.dme.egs). Each of these has an Auto / Show / Hide setting, and the tiles share the screen: whatever the car doesn't answer is left out. Tyre pressures (against the car's target) and temperatures are shown large on the Chassis page; its xDrive card can be set to Auto (shown once the car reports all-wheel drive), Show or Hide for rear-wheel-drive cars. When the car's own torque split signal sends nothing, the card reads the torque going to the front axle from the transfer case unit (LMV, UDS `22 DB32`, `app.json` config.xdrive) and estimates the split from engine torque and the gear; the card says where its number comes from. Boost, gearbox oil temperature, the tyre card and tyre temperatures have the same Auto / Show / Hide setting: Auto shows them once the car has sent real data, and a hidden item gives its space to the others. Values outside a plausible range (a tyre at 255 °C) and fields that never change (gearbox oil stuck at 0 °C) count as no data; the raw values the car sends for these go to the log (`raw tyre temperature`, `raw gearbox oil`, `raw FES boost`), to calibrate `app.json` config.scaling. Boost comes from the sport display, or, when that sends nothing usable, from the DME over OBD (charge / manifold pressure minus outside air pressure, candidates in config.dme.boost); the setting Boost from picks one by hand. On a V8 with two engine units, bank 2's boost from the second unit sits beside bank 1's, in the warning colour when the two banks are more than 0.2 bar apart. Dials run from blue to red as they near the redline / boost limit. The rpm bar ends at 6000 for a diesel and 8000 for a petrol, from the *Engine* setting (Auto / Diesel / Petrol, as in Redline); the redline on Auto is 5000 / 7000, on a V8 with two engine units 6500 for an N63 and 7200 for an M car's S63 / S68 (the engine unit's VIN maker code says which: WBS is BMW M GmbH; a US-built X5 / X6, 5YM, keeps 7000; only that code is kept). Redline (4000-9000) and *Rev scale up to* (5000-10000) can be set by hand, as in Redline. |
-| **Fault Scanner** | Scans every control unit for stored fault codes (UDS over the head unit's diagnostic gateway), shows them per module with status, shows live Check Control messages, and can clear fault memories (two-press confirm). Fault texts come from your car's own coding-tool export (`kit/tools/dtc_texts.py`), a few hand-written ones, and, if you import one, a fault text database for every control unit (`kit/tools/dtc_texts.py --db`): units with faults are then asked their SGBD index (UDS 22 F1 50), which picks their texts and their name. Only English texts are imported (one with German in it is left out, and that fault shows no text). A fault code list (CSV, `kit/tools/dtc_texts.py --codes`) fills in faults that still have none, for the units its texts belong to. Fault text tables (the `dtc_scanner_*.json` files, `kit/tools/dtc_tables.py`, after `--db`) add a text for each unit type and each address. The build packs the whole database into one compressed file (`dtc_db.pack`: about 19 MB of texts in 3.7 MB, `kit/tools/pack_data.py`), and the app only unpacks the few KB that hold the codes it shows. The repository ships the fault text tables already packed (`apps/dtc_scanner/dtc_db.pack`: the tables and the SGBD index, used with permission); a local `dtc_db/` folder you import replaces it. Imported databases and car exports stay out of git. |
-| **eDrive** | For plug-in hybrids / EVs: real electric range that adapts to how your car is driven: the charge above the point where the engine starts, divided by what the car uses per km for driving (learned from electric-only driving, last ~60 km) plus what climate control and the on-board electrics draw per hour (heating when cold, A/C when hot, learned per outside-temperature band while standing or creeping with the engine off). Driving is learned per speed band (under 35, 35-60, 60-85, 85-110, over 110 km/h) and the range uses your current pace, so motorway driving shows less range than town. The climate's draw is also learned while driving (what it uses above the same speed with the climate off), seat and steering-wheel heating are counted from their levels, and an Energy page shows use per speed band, where the power goes now (driving, climate, seats, wheel, on-board, with the km each costs), the car's own power distribution figures and the HV battery temperature (also on the Range page). The climate draw costs range by the hour, so it costs more of it in slow traffic; the screen shows it in kW and the km it costs. Whether climate control is on comes from the car itself (ClimateMaster `statusClimateSystemOn`): switched off, only the on-board electrics (learned separately, typically 0.3 kW) are taken off and the range goes up; switched on, it goes down again (shown as CLIMATE ON / CLIMATE OFF, with A/C when the A/C button is on). Until it has learned, the range comes from the outside temperature (a full battery gives 50 km at 20 °C, 40-45 km at 10 °C, 30-38 km at 0 °C, 20-30 km at -10 °C, scaled to your own 20 °C range), shown with its low-high spread, battery health (SOH: how much a full charge holds compared to new, in % and kWh) and the energy in the battery now (kWh; the battery size when new is a setting, e.g. 12 kWh for a 330e / 530e, 24 kWh for an X5 45e). Also shows the last HV battery charge (+%, kWh, km added; a charge done while the head unit slept shows at the next start; one charge from plugging in until the car drives off, however often the car wakes during it) and the 12 V battery voltage. A charge log page lists every charge (date, % and kWh added, range added, cost from your electricity price, 0.25 €/kWh by default) with monthly / all-time totals and a 14-day chart. It finds the car's system by itself (or set Drive system): on a plug-in hybrid all of the above; on a fully electric car (BEV, made for the iX3 G08: found by itself when the battery unit reports more than 45 kWh usable, or set Drive system to Fully electric) the same pages without the engine: the range counts down to 0 % (or a set 5-20 %) and is learned from all driving, the charge comes from `E5CE` (the iX3 answers `DDBC` with zero bytes), the kWh per % and the health from the battery's own usable kWh (`E5C7`) against the usable kWh when new (74 kWh by default), the live power from `E54D` x `E561` (or a voltage estimated from the charge, shown with ~), the Battery page's cells from the lowest and highest cell's charge when no cell voltages answer, slow AC charges are logged too, and the engine and gearbox units are never asked (the iX3's identifiers, their scaling and the replies `test_edrive.js` uses come from the [OBDb](https://github.com/OBDb) captures of the [iX3](https://github.com/OBDb/BMW-iX3) and [iX](https://github.com/OBDb/BMW-iX), CC BY-SA 4.0); on a 48 V mild hybrid (no high-voltage battery, the 48 V battery answers) a page of its own with the 48 V battery's charge, voltage, power, health and temperature, the DC/DC converter's mode and both its sides, and the 12 V battery; on a car with neither, the 12 V battery: its state of charge as the DME's energy management keeps it (40AD) with the Ah left and the five values before it, the capacity registered in the DME (40A9), the voltage with what the battery is doing (CHARGING, REGEN when it charges while the car slows down, SUPPLYING while the alternator rests), the battery sensor's current and power or, on DMEs that give none (a G20 320i's answers 402B with all FF and refuses F442), the voltage of the last 2 minutes, health, temperature, the alternator's current and this drive's regen and charging time; a History page with the last hour's voltage and current (or charge) and the time the battery spent per charge band. The voltage keeps coming from the source that answered (F442, OBD 42, the gearbox unit, ...). Read-only; parked (not driven for 3 min, the page not used for 10 min) it stops reading so the car can sleep. Charge and SOH are read from the battery control unit over UDS; a Diagnostics page shows the raw replies so the DIDs can be adjusted per model in `app.json`. |
+| **M Vitals** | A sport cluster: rpm, boost (pressures in bar, psi or kPa), speed with the gear (D / S / M + number), power from the iDrive sport display (its % × your car's max power, found from the car on Auto or set by hand; kW, hp or PS) and torque (Nm, lb-ft or kgm; in kgm the bar ends at the *Torque gauge max (kgm only)* setting, 100 kgm by default, e.g. 40 for a G20 320i like its factory sport display), coolant and oil temperature, g-forces and more, over several pages, with peak values.  A Fuel & ignition page shows intake air temperature (IAT), high-pressure fuel (HPFP / rail) and low-pressure fuel (LPFP) pressure, ignition timing, boost target against actual boost and requested against actual air charge (with a 5-minute trace of both, BMW DME DIDs 4AB0 / 580B / 480C / 5813 with OBD PID 0x70 as the fallback) and the misfire counter of every cylinder (this driving cycle, OBD service 06; on a V8 with two engine units bank 2's from the second unit), read from the DME over UDS / OBD (standard OBD data IDs, adjustable in `app.json` config.dme), plus how much warmer the intake air is than outside; the Thermals page adds the gearbox temperature from the gearbox unit (EGS, config.dme.egs). Each of these has an Auto / Show / Hide setting, and the tiles share the screen: whatever the car doesn't answer is left out. Tyre pressures (against the car's target) and temperatures are shown large on the Chassis page; its xDrive card can be set to Auto (shown once the car reports all-wheel drive), Show or Hide for rear-wheel-drive cars. When the car's own torque split signal sends nothing, the card reads the torque going to the front axle from the transfer case unit (LMV, UDS `22 DB32`, `app.json` config.xdrive) and estimates the split from engine torque and the gear; the card says where its number comes from. Boost, gearbox oil temperature, the tyre card and tyre temperatures have the same Auto / Show / Hide setting: Auto shows them once the car has sent real data, and a hidden item gives its space to the others. Values outside a plausible range (a tyre at 255 °C) and fields that never change (gearbox oil stuck at 0 °C) count as no data; the raw values the car sends for these go to the log (`raw tyre temperature`, `raw gearbox oil`, `raw FES boost`), to calibrate `app.json` config.scaling. Boost comes from the sport display, or, when that sends nothing usable, from the DME over OBD (charge / manifold pressure minus outside air pressure, candidates in config.dme.boost); the setting Boost from picks one by hand. On a V8 with two engine units, bank 2's boost from the second unit sits beside bank 1's, in the warning colour when the two banks are more than 0.2 bar apart. Dials run from blue to red as they near the redline / boost limit. The rpm bar ends at 6000 for a diesel and 8000 for a petrol, from the *Engine* setting (Auto / Diesel / Petrol, as in Redline); the redline on Auto is 5000 / 7000, on a V8 with two engine units 6500 for an N63 and 7200 for an M car's S63 / S68 (the engine unit's VIN maker code says which: WBS is BMW M GmbH; a US-built X5 / X6, 5YM, keeps 7000; only that code is kept). Redline (4000-9000) and *Rev scale up to* (5000-10000) can be set by hand, as in Redline. |
+| **Fault Scanner** | Scans every control unit for stored fault codes (UDS over the head unit's diagnostic gateway), lists them with the most important first, marks the ones that are new or came back after being cleared, shows each one in plain words, and can clear fault memories (asks first). Check Control, plausibility checks, bus values, raw fault data and a health part of the report are switched on in Settings, and do nothing while off. Fault texts come from your car's own coding-tool export (`kit/tools/dtc_texts.py`), a few hand-written ones, and, if you import one, a fault text database for every control unit (`kit/tools/dtc_texts.py --db`): units with faults are then asked their SGBD index (UDS 22 F1 50), which picks their texts and their name. Only English texts are imported (one with German in it is left out, and that fault shows no text). A fault code list (CSV, `kit/tools/dtc_texts.py --codes`) fills in faults that still have none, for the units its texts belong to. Fault text tables (the `dtc_scanner_*.json` files, `kit/tools/dtc_tables.py`, after `--db`) add a text for each unit type and each address. The build packs the whole database into one compressed file (`dtc_db.pack`: about 19 MB of texts in 3.7 MB, `kit/tools/pack_data.py`), and the app only unpacks the few KB that hold the codes it shows. The repository ships the fault text tables already packed (`apps/dtc_scanner/dtc_db.pack`: the tables and the SGBD index, used with permission); a local `dtc_db/` folder you import replaces it. Imported databases and car exports stay out of git. |
+| **eDrive** | For plug-in hybrids / EVs: real electric range that adapts to how your car is driven: the charge above the point where the engine starts, divided by what the car uses per km for driving (learned from electric-only driving, last ~60 km) plus what climate control and the on-board electrics draw per hour (heating when cold, A/C when hot, learned per outside-temperature band while standing or creeping with the engine off). Driving is learned per speed band (under 35, 35-60, 60-85, 85-110, over 110 km/h) and the range uses your current pace, so motorway driving shows less range than town. The climate's draw is also learned while driving (what it uses above the same speed with the climate off), seat and steering-wheel heating are counted from their levels, and an Energy page shows use per speed band, where the power goes now (driving, climate, seats, wheel, on-board, with the km each costs), the car's own power distribution figures and the HV battery temperature (also on the Range page). The climate draw costs range by the hour, so it costs more of it in slow traffic; the screen shows it in kW and the km it costs. Whether climate control is on comes from the car itself (ClimateMaster `statusClimateSystemOn`): switched off, only the on-board electrics (learned separately, typically 0.3 kW) are taken off and the range goes up; switched on, it goes down again (shown as CLIMATE ON / CLIMATE OFF, with A/C when the A/C button is on). Until it has learned, the range comes from the outside temperature (a full battery gives 50 km at 20 °C, 40-45 km at 10 °C, 30-38 km at 0 °C, 20-30 km at -10 °C, scaled to your own 20 °C range), shown with its low-high spread, battery health (SOH: how much a full charge holds compared to new, in % and kWh) and the energy in the battery now (kWh; the battery size when new is a setting, e.g. 12 kWh for a 330e / 530e, 24 kWh for an X5 45e). Also shows the last HV battery charge (+%, kWh, km added; a charge done while the head unit slept shows at the next start; one charge from plugging in until the car drives off, however often the car wakes during it) and the 12 V battery voltage. A charge log page lists every charge (date, % and kWh added, range added, cost from your electricity price, 0.25 €/kWh by default) with monthly / all-time totals and a 14-day chart. It finds the car's system by itself (or set Drive system): on a plug-in hybrid all of the above; on a fully electric car (BEV, made for the iX3 G08: found by itself when the battery unit reports more than 45 kWh usable, or set Drive system to Fully electric) the same pages without the engine: the range counts down to 0 % (or a set 5-20 %) and is learned from all driving, the charge comes from `E5CE` (the iX3 answers `DDBC` with zero bytes), the kWh per % and the health from the battery's own usable kWh (`E5C7`) against the usable kWh when new (74 kWh by default), the live power from `E54D` x `E561` (or a voltage estimated from the charge, shown with ~), the Battery page's cells from the lowest and highest cell's charge when no cell voltages answer, slow AC charges are logged too, and the engine and gearbox units are never asked (the iX3's identifiers, their scaling and the replies `test_edrive.js` uses come from the [OBDb](https://github.com/OBDb) captures of the [iX3](https://github.com/OBDb/BMW-iX3) and [iX](https://github.com/OBDb/BMW-iX), CC BY-SA 4.0); on a 48 V mild hybrid (no high-voltage battery, the 48 V battery answers) a page of its own with the 48 V battery's charge, voltage, power, health and temperature, the DC/DC converter's mode and both its sides, and the 12 V battery; on a car with neither, the 12 V battery: its state of charge as the DME's energy management keeps it (40AD) with the Ah left and the five values before it, the capacity registered in the DME (40A9), the voltage with what the battery is doing (CHARGING, REGEN when it charges while the car slows down, SUPPLYING while the alternator rests), the battery sensor's current and power or, on DMEs that give none (a G20 320i's answers 402B with all FF and refuses F442), the voltage of the last 2 minutes, health, temperature, the alternator's current and this drive's regen and charging time; a History page with the last hour's voltage and current (or charge) and the time the battery spent per charge band. The voltage keeps coming from the source that answered (F442, OBD 42, the gearbox unit, ...). Read-only; parked (not driven for 3 min, the page not used for 10 min) it stops reading so the car can sleep. Two writes, both off by default: the setting Battery Control at every start (plug-in hybrid) switches the car to Battery Control once each time it becomes ready to drive, as the car's eDrive button does, and only from Hybrid, the mode it starts in; a mode the driver chose is left as it is. The setting Sport at a low charge (plug-in hybrid) switches a plug-in hybrid from Electric or Hybrid to the Sport mode you pick once the charge falls to the level you set, once per drive, so some charge is kept for later. Charge and SOH are read from the battery control unit over UDS; a Diagnostics page shows the raw replies so the DIDs can be adjusted per model in `app.json`. |
 | **eDrive: live pages** | eDrive's live values (`apps/edrive/live.js`), set up for the X5 xDrive45e (24 kWh) and adjustable for other plug-in hybrids. **Battery:** the HV battery's power now in kW (pack voltage x current from the battery unit, read every second; + driving, - regen or charging) on a bar from the most regen to the most drive power the battery allows right now, a two-minute trace, cell temperature and coolant; every cell's voltage as a bar (lowest / highest marked, the spread between them); and this drive: energy used, regen, net, how much of it went to driving and to the climate, and peaks (Reset drive totals in the menu starts a new one). **Climate on the Energy page:** standing still with the engine off and not plugged in, the pack feeds only the car's own consumers, so that draw minus the on-board baseline (learned with the climate off) is what heating / A/C really use; the Energy page's climate row shows that measurement (or the climate unit's own figures) instead of the estimate. Values come from the battery unit (SME) over UDS: `DD68` pack voltage, `DD69` current, `DDBF` cell voltages, `DDC0` cell temperatures, `DD6C` coolant, `DD7D` current limits (BMW's identifiers as OVMS decodes them on the i3); a Diagnostics page shows the replies, and `powerSign` flips the direction if a car reports current the other way. The **home-screen widget** (`startWidget`) shows live power, state, V / A, charge, a power bar, cells and this drive (big widget), or the same as text lines (small one) (Home-screen widget: picture keeps it clear of the HMI's fade at the edges: Medium or Small); the Battery unit and Scan pages come with the Diagnostics pages setting. |
-| **Live Data** | Live values from the car and its control units, and nothing but reading. **Gauges:** screens of your own made of dials, sport-display bars and big numbers (with the last 5 minutes as a trace); tap a gauge to choose its value from the car signals, the trip computer or the engine unit; one screen can be the home-screen widget. **Trips:** a trip computer that counts every drive in the background: distance, fuel, consumption and cost per trip, the last 5 trips, today, 7 / 30 days. **Signals:** what the car sends the head unit on its own (SOME/IP, nothing asked). **Engine:** the engine unit's values worth a look in groups (oil pressure and level, rail pressures, boost, ignition and knock per cylinder, VANOS, injector corrections, spark plug and particulate filter wear ...), decoding built in for the B58 / B48 / B38 (DME8FF_R). Temperatures in °C or °F (setting). **Units:** every control unit's identification and, with a catalog made from the public SGBD reference (`kit/tools/sgbd_catalog.py`, not in git), every identifier its type lists. Its diagnostic link refuses everything but UDS `22` and OBD-II `01` / `09` before it reaches the car. Details: [apps/live_data/README.md](apps/live_data/README.md). |
+| **Live Data** | Live values from the car and its control units, and nothing but reading. **Log** (option): records values, a ready set for a full throttle pull or your own screens, as a CSV and copies it to a USB stick. **Gauges:** screens of your own made of dials, sport-display bars and big numbers (with the last 5 minutes as a trace); tap a gauge to choose its value from one list, the most used first; one screen can be the home-screen widget. **Trips:** a trip computer that counts every drive in the background: distance, fuel, consumption and cost per trip, the last 5 trips, today, 7 / 30 days. **Car signals** (option): what the car sends the head unit on its own (SOME/IP, nothing asked). **Engine:** an overview of the nine that matter, then the engine unit's values in groups (oil pressure and level, rail pressures, boost, ignition and knock per cylinder, VANOS, injector corrections, spark plug and particulate filter wear ...), decoding built in for the B58 / B48 / B38 (DME8FF_R), and every cylinder's misfires on one gauge. Units of your choice: °C / °F, bar / psi / kPa, Nm / lb-ft, kW / hp / PS, km / miles, litres / gallons (mpg), lambda or AFR. **Control units** (option): every control unit's identification and, with a catalog made from the public SGBD reference (`kit/tools/sgbd_catalog.py`, not in git), every identifier its type lists. Its diagnostic link refuses everything but UDS `22` and OBD-II `01` / `09` before it reaches the car. Details: [apps/live_data/README.md](apps/live_data/README.md). |
 | **Service** | The car's service requirements (BMW Condition Based Service) as the iDrive's own *Vehicle status > Service requirements* shows them: engine oil, brakes, brake fluid, vehicle check, inspection and the rest, each with the distance and date the car gives (in its own language and units; a language the app's fonts have no glyphs for, such as Korean, shows the item's English name and the date's numbers instead of a "?" per character), coloured green / yellow / red, a summary of the next service, and the item's service hint text as details. Read from the instrument cluster (`KombiInterface_2`). Read-only: these cars offer the head unit no service reset (that is done in the cluster's own menu or by a workshop). |
-| **Doom** | Freedoom: Phase 1 (four episodes, free game data) running in the head unit as WebAssembly. The engine draws the 3D view in full resolution across the whole screen (1920 x 504, Doom's vertical field of view widened to the screen), with the status bar, menus and messages on top at 4:3; 35 fps on the VM. A main menu (Play / Continue, New game, all settings) comes first; the game then has the screen to itself with no header or button bar, and BACK returns to the menu. **Turn the controller to aim, push it to walk and sidestep, press to fire and open doors, press twice for the next weapon.** While you play, the game has the controller to itself: the HMI ignores the knob, press and tilt, so pushing forward no longer opens the HMI's pull-down menu and pushing left no longer leaves the game. BACK, MENU and the touchscreen always work. This uses the controller gate that `deploy-car.sh` loads into the HMI (see [5.1](#51-what-deploy-carsh-install-does)). Without the gate, the game reads the controller signal itself and the HMI reacts to it too. It pauses when you leave the screen or a popup / call covers it, and saves itself each time, so it carries on where you stopped. Settings, in the main menu: difficulty, episode, move speed (slow walk by default, walk, run), aim speed and direction, render resolution (full / medium / low). GPL-2.0, see [Doom licences](#doom-licences). **Parked only** by default: the game saves and waits while the car drives (setting *Parked only*, can be turned off). |
-| **Engine Config** | Live engine tweaks as tabs, starting with **Exhaust Flap**: Open the flap, Close it, hand control back to the car (OEM) or let it follow the driving mode (**Drive mode**: Sport open, Comfort / Adaptive OEM, Eco Pro closed, on every change), shown on the rear silencer with the flap's butterfly turning in the right tailpipe and the big state word. Open / Close are sent again every 15 s (*Hold*, the DME lets a tester's command go after ~20 s), and Close is handed back to the car above a set engine speed (*Close: hand back above*, 4,000 rpm by default) or without a live engine speed. **Safe by default** — the *Exhaust Flap* setting ships **Disarmed** (simulated, touches nothing); set it to **Armed** only after you have validated the command on your own car. When armed and a matching DME is detected, it drives the electric exhaust flap over the car's own diagnostic link (UDS `2F 60FD` "EL_AGK", Bosch MG1 / DME8 as used by B48 / B58 / S58 on MGU ID7; OPEN 10 %, CLOSE 90 %, OEM hands control back and the DME self-times the override in ~20 s). The command was confirmed on a real car; other DME variants are unverified, so each owner arms it themselves. **Tuned DME (experimental):** pick the tuning software the car runs in Settings (*Tuning software*: Off, BM3, MHD; ships Off, which sends nothing) and its tabs appear: **BM3** — Engine Map 1–4 and Burbles (written to the DME's memory and confirmed by read-back, only after the BM3 CustomROM is identified) and Active Sound (ASD on / off); **MHD** — Engine Map 1–4 and Max Cooling (each press counts when the DME echoes it). Other tuning software can be added (see the app's README). **xDrive (experimental, ships Off):** switches xDrive off until the next ignition cycle through the DSC's own `LMV_FUNKTION` job (issue #28). It only works with the engine off, in P, parking brake on, stationary, and needs two presses. The DSC reports AWD / RWD once the engine runs, and the ignition cycle brings xDrive back. **xDrive live** (read only, on an xDrive car or with the xDrive setting): the front / rear split, each wheel's slip, the front axle against the rear, steering wheel, yaw rate and g. |
-| **Ambient config** | The ambient light's colour: set one of BMW's colours by number, or let the driving mode choose (a colour each for Sport, Comfort and Eco Pro, on a plug-in hybrid Sport, Hybrid, Electric and Eco Pro, and Adaptive on cars that have it; *Leave as is* gives your own colour back). It runs from the head unit's start, so the modes work with the app closed. Only the colour is set; brightness and the light's other modes stay as they are. On the Animations tab, Turn signal glow (that side's lights blink green), Open door red and Hazard red (the whole cabin pulses red while the hazards are on) can be switched on; all are off by default. With the car locked and left, it gives the lights back and writes nothing, so the car can sleep. Only for use on private property (hidden until its setting is switched on, off by default): a Strobe tab flashes the high beam. **Police** (the default) flashes one headlight, then both, then the other (4 flashes of 80 ms, tunable: flashes a burst, flash length, order); **Strobe** flashes the high beam and fog lights; **In turn** the left and right lights; up to about 5 flashes a second, the most the head unit's diagnostic link passes. The flashes are the car's own light functions, switched on for a set time by the body controller (`LEUCHTEN_FUNKTION`, BDC / BDC_G11 / BDC_G05), so nothing runs brighter than the car makes it and nothing stays on if the app stops; for police the other LED headlight unit (FLM01 / FLE) is held at its own lights meanwhile. Cars without that job fall back to the headlight units' LED channels (never above the current the car's own lamp test uses) or the body controller's lamp outputs. A light show flashes every outside light in turn for 15 s. At most 30 s a press, then a rest at least as long, at most 2 minutes in any 10, and on FLM01 headlights it stops at 90 °C LED temperature. It needs someone in the car; Stop, switching the setting off or locking and leaving the car stops it and hands the lamps back to the car. If IterioDev's Comfort tool (behind his Ambient Light app) is running, it changes the same lights, so the app stands aside (writes nothing to the lights until Comfort is gone) and says so in red, recommending to uninstall Comfort: one ambient app at a time. |
+| **Doom** | Freedoom: Phase 1 (four episodes, free game data) running in the head unit as WebAssembly. The engine draws the 3D view in full resolution across the whole screen (1920 x 504, Doom's vertical field of view widened to the screen), with the status bar, menus and messages on top at 4:3; 35 fps on the VM. A main menu (Play / Continue, New game, all settings) comes first; the game then has the screen to itself with no header or button bar, and BACK returns to the menu. **Turn the controller to aim, push it to walk and sidestep, press to fire and open doors, press twice for the next weapon.** While you play, the game has the controller to itself: the HMI ignores the knob, press and tilt, so pushing forward no longer opens the HMI's pull-down menu and pushing left no longer leaves the game. BACK, MENU and the touchscreen always work. This uses the controller gate that `deploy-car.sh` loads into the HMI (see [5.1](#51-what-deploy-carsh-install-does)). Without the gate, the game reads the controller signal itself and the HMI reacts to it too. It pauses when you leave the screen or a popup / call covers it, and saves itself each time, so it carries on where you stopped. Settings, in the main menu: difficulty, episode, move speed (slow walk by default, walk, run), aim speed and direction, render resolution (full / medium / low). GPL-2.0, see [Doom licences](#doom-and-renderer-licences). **Parked only** by default: the game saves and waits while the car drives (setting *Parked only*, can be turned off). |
+| **Engine Config** | Live engine tweaks as tabs, starting with **Exhaust Flap**: Open the flap, Close it, hand control back to the car (OEM) or let it follow the driving mode (**Drive mode**: Sport open, Comfort / Adaptive OEM, Eco Pro closed, on every change), shown on a picture of the exhaust (Modern theme: on the car's tailpipes, the valves turning in the outer two). Open / Close are sent again every 15 s, or every 5 s (*Hold*, the DME lets a tester's command go after ~20 s), the flap can be opened from the steering wheel (hold the cruise control's Cancel key 4 s), and Close is handed back to the car above a set engine speed (*Close: hand back above*, 4,000 rpm by default) or without a live engine speed. **Safe by default** — the *Exhaust Flap* setting ships **Disarmed** (simulated, touches nothing); set it to **Armed** only after you have validated the command on your own car. When armed and a matching DME is detected, it drives the electric exhaust flap over the car's own diagnostic link (UDS `2F 60FD` "EL_AGK", Bosch MG1 / DME8 as used by B48 / B58 / S58 on MGU ID7; OPEN 10 %, CLOSE 90 %, OEM hands control back and the DME self-times the override in ~20 s). The command was confirmed on a real car; other DME variants are unverified, so each owner arms it themselves. **Tuned DME (experimental):** pick the tuning software the car runs in Settings (*Tuning software*: Off, BM3, MHD; ships Off, which sends nothing) and its tabs appear: **BM3** — Engine Map 1–4 and Burbles (written to the DME's memory and confirmed by read-back, only after the BM3 CustomROM is identified) and Active Sound (ASD on / off); **MHD** — Engine Map 1–4 and Max Cooling (each press counts when the DME echoes it), and the Exhaust Flap tab uses MHD's own flap setting; the flap, the active map and each map's fuel and power (or the tune's name) are read from the DME. Other tuning software can be added (see the app's README). **xDrive (experimental, ships Off):** switches xDrive off until the next ignition cycle through the DSC's own `LMV_FUNKTION` job (issue #28). It only works with the engine off, in P, parking brake on, stationary, and needs two presses. The DSC reports AWD / RWD once the engine runs, and the ignition cycle brings xDrive back. **xDrive live** (read only, on an xDrive car or with the xDrive setting): the front / rear split, each wheel's slip, the front axle against the rear, steering wheel, yaw rate and g, with the highest g and wheel slip until **Reset**. |
+| **Ambient config** | The ambient light's colour: set one of BMW's colours by number, or let the driving mode choose (a colour each for Sport, Comfort and Eco Pro, on a plug-in hybrid Sport, Hybrid, Electric and Eco Pro, and Adaptive on cars that have it; Sport Plus (XtraBoost on a plug-in hybrid) and Sport Individual get a row of their own once the car has switched to them, and take Sport's colour until they have their own; on M cars the M Setup's engine mode, Comfort or Sport / Sport Plus, counts too, as on Redline's HUD; *Leave as is* gives your own colour back). It runs from the head unit's start, so the modes work with the app closed. Only the colour is set; brightness and the light's other modes stay as they are. On the Animations tab, Turn signal glow (that side's lights blink green), Open door red and Hazard red (the whole cabin pulses red while the hazards are on) can be switched on; all are off by default. With the car locked and left, it gives the lights back and writes nothing, so the car can sleep. On cars whose head unit reports BMW's own ambient light status, switching the ambient light off in BMW's menu while the app runs gives the lights back until it is switched on again; with it off from the start the app's colours work as before. Only for use on private property (hidden until its setting is switched on, off by default): a Strobe tab flashes the high beam. **Police** (the default) flashes one headlight, then both, then the other as a double flash (2 flashes of 60 ms a side, about 140 ms apart, then about 340 ms dark while the side changes; tunable: flashes a side, how long each is lit, side order, or one of three double flashes: Sharp 60 ms, Even 100 ms, Short gap 150 ms; the line above them says the timing in ms); **Strobe** flashes the high beam and fog lights; **In turn** the left and right lights; up to about 5 flashes a second, the most the head unit's diagnostic link passes. The flashes are the car's own light functions, switched on for a set time by the body controller (`LEUCHTEN_FUNKTION`, BDC / BDC_G11 / BDC_G05; on a BCP_SP21 the high beam alone, Police and Strobe), so nothing runs brighter than the car makes it and nothing stays on if the app stops; for police the other LED headlight unit (FLM01 / FLE) is held at its own lights meanwhile. Cars without that job fall back to the headlight units' LED channels (never above the current the car's own lamp test uses) or the body controller's lamp outputs. A light show flashes every outside light in turn for 15 s. Lever start (off until switched on): flash the high beam 3 times quickly with the stalk while parked to start the strobe (2 to 5 times, set on the Strobe tab), and hold the stalk on while it flashes to stop it. At most 30 s a press, then a rest at least as long, at most 2 minutes in any 10, and on FLM01 headlights it stops at 90 °C LED temperature. It needs someone in the car; Stop, switching the setting off or locking and leaving the car stops it and hands the lamps back to the car. If IterioDev's Comfort tool (behind his Ambient Light app) is running, it changes the same lights, so the app stands aside (writes nothing to the lights until Comfort is gone) and says so in red, recommending to uninstall Comfort: one ambient app at a time. The cabin picture is rendered from "2021 BMW M3 (G80)" by [twr422](https://sketchfab.com/3d-models/2021-bmw-m3-g80-f153f11578314facb9f03ff96b3eed7a), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), lights added and colours changed. |
 | **Transmission Config** | Experimental ZF 8HP monitor, read from the gearbox unit (EGS) over the head unit's own diagnostic link, no cable: live oil and electronics temperatures, shaft and engine speeds, gear and converter-clutch state; clutch fill-pressure and fast-fill corrections A–E with their evaluation counters; upshift / downshift / skip maps and cold upshift maps; time spent in each of 23 temperature bands; converter and engagement learning; the EGS fault memory; a browser for all 108 records it reads, and the 8HP applied-element reference. Read-only. Verified on a G22 (SGBD `0F25D0`) and read on a G20 330e's hybrid 8HP; any other EGS stops reading unless *EGS variant* is set to *Try any (unverified)*. Every page carries an EXPERIMENTAL badge. Details in [apps/zf8hp/README.md](apps/zf8hp/README.md). |
+| **Flex Fuel** | The fuel's ethanol content (E%) from a flex fuel kit (bootmod3, MHD or any kit that feeds the DME), read only: from the DME's ethanol value (`550D`, OBD PID 52), set by hand, or found in bootmod3's own memory (experimental). A fill-up planner: how much E85 and pump fuel (93, ...) for a target blend, for a full tank, filling up to an amount or adding an amount, in litres or US gallons, with the station's E85 strength and the tank size set or learned from the car's fuel level. E% history, and a Source page with each source's raw reply. **Pull Guard**: OK, WATCH or STOP after every full-throttle pull (knock retard, timing, lambda, rail pressure, boost against target). **Send Check**: READY or WAIT for a hard pull, and why. **Station Truth**: how much ethanol each station's fuel really had, the station known by GPS. These three aren't checked on a car yet. [More](apps/flex_fuel/README.md) |
+
+**App theme.** The first setting of every app is how the app looks, switched at once, with the app running:
+
+| | |
+|---|---|
+| **Classic** (default) | the apps as they have always looked, with every page and value in its place |
+| **Modern** | the new look by [@TheoneLT83](https://github.com/TheoneLT83): flat pages with fewer things on each; what is not needed every day is switched on in *Settings > More pages and data* |
+
+Both have all features, and share the settings, results and records. The colour themes (M Tricolour, M Red, Ice White,
+Night Amber) work in both. *Settings > Same theme in all apps* (off by default) passes an app's theme and colours on to the others.
+
+**Pages and data that are options in the Modern theme** (Classic shows them as before):
+
+| App | Options |
+|---|---|
+| **M Vitals** | Fuel & ignition page, Fuel mix (E85) page, tyre sensor battery |
+| **Drag Timer** | more data with each run (slope, trap speed, shifts), Best times page, 250-300 km/h, custom window |
+| **Virtual Dyno** | more data with each run, the ECU's torque over the curve |
+| **G-Force** | top speed, revs and time over 0.5 g, Last minute and Recordings pages, How it works page |
+| **Redline** | more data on the tach; Learned, Shift times, Pull, Kickdown and Cold vs hot pages |
+| **Warm-Up** | Temperature trend page, Cold starts page, comparing drives, a CSV of each drive |
+| **Flex Fuel** | Pulls, Stations, History and Reading pages |
+| **eDrive** | Diagnostics page |
+| **Service** | Wheels, 12 V battery, Garage, Diagnostics and How it works pages, how hard your driving is on the car, service reset |
+| **Fault Scanner** | Check Control and Bus pages, raw data in fault details |
+| **Live Data** | Battery, Car signals, Control units and Log pages, all engine values |
+| **Transmission Config** | Temperatures, Shift table, Heat history, Details, Gears and Understanding the data pages, cold shift maps, every clutch counter |
+| **Ambient config** | the whole car as a picture, turned with a finger |
 
 **Experimental:** [Transmission Config](apps/zf8hp/README.md) (ZF 8HP) reads clutch adaptations, shift maps,
 temperature history and live transmission data; it is read-only, requires the verified EGS
@@ -217,7 +261,9 @@ variant, has only limited G22 smoke testing (the G20 330e's hybrid 8HP is read t
 demo is explicit and off by default. The tune tabs of [Engine Config](apps/live_adjustments/README.md)
 (BM3 / MHD, which replace the former BM3 Live app) are experimental too: they send DME
 control / write requests once a tune is picked in Settings (*Tuning software* ships Off).
-Read each app's compatibility notes before use.
+[Flex Fuel](apps/flex_fuel/README.md)'s search for E% in bootmod3's memory is experimental too: it only reads
+(bootmod3's marker and its known control blocks, nothing else); on the one car tried, its ethanol place
+held through fill-ups; other bootmod3 builds are untested. Read each app's compatibility notes before use.
 
 The driving dashboards switch to a built-in demo drive on the VM or a bench unit without vehicle data
 after 5 seconds (launch, pull through the gears, a hard stop, corners, an engine warming up from
@@ -225,9 +271,45 @@ cold). A **DEMO** badge shows when the data isn't from the car.
 
 ---
 
-## 2. What you need
+## 2. Installation: A, B or C
 
-> Not comfortable with root access, SSH and building? Get [iDrive 7 apps installed for you](https://idriveapps.com/): custom apps for BMW iDrive 7, by iDriveApps.
+There are three ways to get the apps onto your car. Pick the one that fits you:
+
+| | Who it's for | Updates | E-Sys coding needed |
+|---|---|---|---|
+| **A. [iDrive 7 apps installed for you](https://idriveapps.com/)** (iDriveApps.com) | everyone: no coding | automatic (through the MGU Store) | none |
+| **B. [MGU Store](https://github.com/robertnisipeanu/mgu-store)** (recommended) | advanced users with root SSH access | automatic | during the root process |
+| **C. Build and deploy yourself** | developers | by hand: build and push again | during the root process |
+
+### A. iDriveApps.com: iDrive 7 apps installed for you
+
+Not comfortable with root access, SSH and building? Get
+**[iDrive 7 apps installed for you](https://idriveapps.com/)**: custom apps for BMW iDrive 7,
+by iDriveApps. No coding or computer experience needed. iDriveApps installs the MGU Store on
+your BMW's head unit, so from then on you install, update and remove the apps yourself from
+the car's screen, and updates come automatically.
+
+### B. MGU Store: for advanced users (recommended)
+
+The **[MGU Store](https://github.com/robertnisipeanu/mgu-store)** is an app store for the head
+unit: browse, install, update and remove apps on the car's screen. This repository is one of
+its built-in sources, so every app here is in it, and **it keeps them up to date
+automatically**. That's why it's the recommended way.
+
+You need root SSH access to the head unit and root's private key (tools such as
+[idrive7-8-ssh-root](https://github.com/cauliflowermossgrape/idrive7-8-ssh-root) set it up),
+and a computer connected to the car (its Wi-Fi hotspot or an ENET cable). Then one command
+installs the Store; the
+[MGU Store's README](https://github.com/robertnisipeanu/mgu-store#install) has it for
+Windows, macOS and Linux, and how to remove it again. Once the Store's tile is in the car's
+apps, open it and install what you like.
+
+### C. Build and deploy yourself: for developers
+
+Build the apps from this repository on your PC and push them to the car over SSH. You get
+the newest code and can change the apps or write your own, but you update by building and
+pushing again. Below is what you need, and [section 3](#3-option-c-step-by-step) has the
+steps.
 
 **In the car**
 
@@ -240,7 +322,7 @@ cold). A **DEMO** badge shows when the data isn't from the car.
 - **BMW's app SDK (`oap-sdk`), extracted from your own unit.** It's BMW's copyrighted code, so it
   isn't in this repository. It is inside every BMW app on your head unit, and
   [`kit/tools/extract_sdk.js`](kit/tools/extract_sdk.js) rebuilds it from one of them in a
-  second (see Quick start).
+  second (see [3.1](#31-get-the-sdk-from-your-unit)).
 
 **On your PC**
 
@@ -255,7 +337,7 @@ the renderer's source.
 | **Node.js 14+** | the build (draws the app icons), `extract_sdk.js`, `preview.js` | yes |
 | **ssh / scp** (OpenSSH) | installing on the car (`push-to-car.sh` / `push-to-car.ps1`) | yes: built into Windows 10/11, macOS and Linux |
 | **Docker** | recompiling the GPU renderer `mgu-renderd` yourself | only if you change the renderer's C code |
-| **ffmpeg**, **bash** | `make_gif.sh`: recording animations like the ones above | optional |
+| **ffmpeg**, **bash** | `make_gif.sh`: recording animations of your own | optional |
 | **Pillow** (`pip install pillow`) | `bake_fonts.py`: re-baking the fonts | optional |
 
 No npm packages: the build uses only Node's and Python's standard libraries.
@@ -286,7 +368,7 @@ it can't compile it, it says so and asks before packing a kit with the older ren
 
 ---
 
-## 3. Quick start
+## 3. Option C step by step
 
 ### 3.1 Get the SDK from your unit
 
@@ -332,9 +414,18 @@ node kit/tools/preview.js dist/redline preview wait=10   # English PC preview ->
 
 (On Windows type `python` instead of `python3`.)
 
-English is the default and the only UI language in a default package. Every package is fixed-language:
-there is no **Settings → Language** setting or runtime switch, and `--languages` multilanguage
-subsets are not supported. Use `--language ru` with `build.py` or `make_kit.py` for a Russian build;
+Default packages follow the head unit display language when a matching catalog is bundled.
+The default build bundles English and Simplified Chinese. Other translations are available as
+fixed-language builds with their own fonts. The build discovers shared descriptors in
+`kit/localization/hmi-locales/` with matching catalogs in `kit/runtime/locales/`.
+Each descriptor supplies BMW language names and RHMI locale names. The build checks bundled
+catalogs against the packaged glyph atlases. Install the default package from the MGU Store source once.
+With the car parked, open Brake Test in each language, then change the head unit language while
+the app is running and return to its main page and settings. The app log records the value received
+from `HMIContext.currentDisplayLanguage` and the selected locale. When this interface is unavailable or the host language has no bundled catalog,
+the default package uses English.
+
+Use `--language ru` with `build.py` or `make_kit.py` for a Russian build;
 its version has a language suffix (`dist/<id>@<ver>-ru.<revision>.mgu`). `--language zh-CN` keeps the
 existing fixed Chinese build behavior. Installing another language's package swaps it like an update.
 
@@ -710,7 +801,7 @@ the old copy. The unit runs stock and the custom apps are simply hidden. Run
 
 An app is two files in `apps/<id>/`: `app.json` (what it is) and `main.js` (what it does).
 `build.py` generates the BMW package around them: RHMI layout, entry point, icon, text bundles for
-one fixed UI language and all 33 HMI locale tables, manifest, permissions and runner. Add a catalog as
+UI language resources, manifest, permissions and runner. Add a catalog as
 `kit/runtime/locales/<tag>.json` (an editable `<tag>.tsv` can be synced with
 `python3 kit/tools/sync_locales.py`); fixed-language builds then select it through `--language <tag>`.
 
@@ -744,12 +835,13 @@ one fixed UI language and all 33 HMI locale tables, manifest, permissions and ru
 
 | Key | Meaning |
 |---|---|
+| `texts` | Optional MGU Store names and descriptions keyed by Store locale. `texts.zh-CN` provides the Simplified Chinese `title` and `description`. The Store falls back to the top-level fields when a translation is missing. |
 | `loggingId` | 4-character log tag, **unique per app** (BMW apps use `OA1x`, the apps here `OA93`-`OA9F`) |
 | `iconGlyph` | tile icon drawn by `make_icon.js` when the app has no `icon.png`: `gauge`, `flag`, `engine`, `rpm`, `dyno`, `brake`, `temp`, `gforce`, `battery`, `wrench`, `doom`, or up to ~3 letters. An `icon.png` (140 x 140, transparent) in the app folder is used instead: the shipped apps' icons are drawn as SVG in `kit/icons/<app>.svg` and rendered with `python3 kit/tools/render_icons.py` on a transparent background (needs Pillow and Chromium / Chrome; `--sheet out.png` makes a preview, `--tile` puts them on a glass tile) |
 | `signals` | `interface → { field: flags }`; `r` = read once at start (needs a getter), `s` = subscribe to changes (needs a notifier), `w` = write (its setter, `ctx.signals.set`). Optional `_instances`, `_methods`, `_broadcasts`. `"_optional": "<what the app loses>"`: a unit whose firmware lacks this interface still installs the app, without it (the installer and the app's log say what is missing); without `_optional` such a unit refuses the app and `deploy-car.sh` leaves it out |
 | `screens` | `canvas` screens: one big image + up to 4 buttons. `BTN_SETTINGS` opens the settings screen generated from `settings`. `"bar": false`: the kit draws no button bar on that screen and the content gets the full height (a game); the buttons still exist in the HMI under the picture, for controller focus and taps. `"chrome": false`: no header, bar or panels at all, the whole display is the app's (`cv.place.full`). `"kind": "menu"` with `"items"` (`["button", NAME, label]`, `["text", NAME, label]`): an HMI list screen; `"settings": true` adds every setting to it (then no separate settings screen is made) |
 | `assets` | files the build downloads into the app folder and packs, checked by SHA-256: `[{ "file", "sha256", "url" }]`, for a zip also `"zipSha256"`, `"zipMember"` (Doom's game data). `.wasm`, `.wad`, `LICENSE` and `NOTICE` files in the app folder are packed as they are |
-| `settings` | `choice`, `number` (stepped through `steps`) and `bool`, saved in the app's `data/settings.json`. Shown in this order: the app's own settings first, the screen ones (theme, display rate, layout, renderer, demo) last. `"markDefault": true` adds " (default)" to the default's row; `"labels": {"0": "Auto"}` on a `number` gives that value its own text in the drop-down (no unit), e.g. `0` = Auto; `"reset": n` moves every car to the default once when `n` changes (for a new default) |
+| `settings` | `choice`, `number` (stepped through `steps`) and `bool`, saved in the app's `data/settings.json`. Shown in this order: the app's own settings first, the screen ones (theme, display rate, layout, renderer, demo) last. `"markDefault": true` adds " (default)" to the default's row; `"labels": {"0": "Auto"}` on a `number` gives that value its own text in the drop-down (no unit), e.g. `0` = Auto; `"reset": n` moves every car to the default once when `n` changes (for a new default). `appTheme` (`classic` / `modern`) is the app's theme: `require('./kit/design').modern()` says which to draw, `gauges.js` and `sheet.js` follow by themselves; `"when": {"appTheme": "modern"}` offers a setting in one theme only, `"modern": { at, group, label, when }` is its place and name there. What is read, recorded or saved must not depend on the theme |
 | `startWidget` | optional home-screen widget, built as `rhmiDataStartWidget/` the way BMW's own widgets are (Drive Recorder, Weather), in both formats: installed, beside `source/` in the `.mgu` (for `deploy/mgu-app-install.sh`), and package, in `source/rhmiDataStartWidget/` (so also in the `.tgz`), which MainApp installs like `rhmiData` when the MGU Store installs the app: `name` (shown in the widget list), `layout` (an HMI widget template, e.g. `LT_Table_OnlineApps_DriveRecorderWidget`), `image` (the template's cell the drawn picture goes into, e.g. `BackgroundImage1`), `size` ([w, h] of that picture; the HMI scales it to the big widget and crops it centred; 384 x 256 fits the G05) and `cells` (`{cell: [value, type]}` written once per placed widget). The app draws with `ctx.widget.loop(fps, (inst) => canvas)`, writes other cells with `ctx.widget.set(spawnId, cell, value, type)`; a tap opens the app. See `apps/edrive` (live.js) |
 
 **Check your flags against the catalog.** The unit's installer refuses `r` on a field without a
@@ -802,6 +894,7 @@ mgu.run({
 | `ctx.signals` | raw SOME/IP access: `watch(iface, instance, handlers)`, `proxy`, `call`, `set(proxy, field, value)` (needs `w`) |
 | `require('./kit/parked')` | `watch(ctx, log)` -> `{ moving(), speed() }`: is the car driving (above 3 km/h)? For games and anything that mustn't run while driving. A quiet speed signal keeps the last reading (parked stays parked, driving stays driving); no speed at all (VM, bench) = parked. Needs `Vehicle2.statusCarSpeed2` ("rs"). **Every game has a bool setting `parkedOnly`, on by default**, and pauses while `moving()` |
 | `ctx.controller` | `grab(on)`: the iDrive controller's knob, press and tilt go to this app only while it is shown (the HMI stops reacting to them; BACK, MENU and touch still work). `onInput(fn)`: fn gets each held-back event (`frontRotaryEncoderOperation`, `frontRotaryEncoderPushButton`, `frontRotaryEncoderDeflection`, numbers as in FrontCCU). Needs the GPU renderer and the controller gate (5.1) |
+| `ctx.wheel` | For an app's own menu on the HUD, worked with the steering wheel's right roller. `hold(on)`: while on, the car doesn't get the wheel's menu button, the roller's steps or its press, so its own list stays shut (shown or not; hold it only while your menu is up; an app that stops gives it back within about 2 s). `onInput(fn)`: fn gets `{ menu, steps, press }` for each message from the wheel (steps signed, 0 = none); add `de.bmw.infotainment.controlelements.SteeringWheelPushButton` (`statusSpecialFunctionButton`, `statusRotarySteps`, `statusRotaryPress`) to the app's `signals`. `available()`: true when the renderer and the HMI's gate (1.3.0) can hold it. See kit/runtime/wheel.js. Idea: WoodyCode23 (discussion #190) |
 | `ctx.log` | `info/warn/error` → system log + `data/<id>.log` |
 | `ctx.dataDir` | the app's writable folder (persistent) |
 
@@ -851,7 +944,7 @@ real time, and `mgu-renderd --replay ... --raw` writes every one of them. `make_
 all and encodes a GIF (needs Docker and ffmpeg):
 
 ```sh
-kit/tools/make_gif.sh docs/media/redline.gif redline 6 6 --set coldGuard=false   # 6 s, after 6 s of demo drive
+kit/tools/make_gif.sh redline.gif redline 6 6 --set coldGuard=false   # 6 s, after 6 s of demo drive
 ```
 
 ### 6.4 Live emulator
@@ -1018,14 +1111,14 @@ firmware** by `kit/tools/oapgen/gen.js`, so no BMW code is shipped here.
 
 ### Doom and renderer licences
 
-The repository is MIT-licensed, except two parts. The GPU renderer, `kit/renderd`, is
+The repository is MIT-licensed, except three parts. The GPU renderer, `kit/renderd`, is
 [mgu-render](https://github.com/robertnisipeanu/mgu-store) by Robert Nisipeanu and IterioDev,
 GPL-3.0-or-later (`kit/renderd/LICENSE`); the parts it took from this repository's first renderer
 stay MIT too (`kit/renderd/LICENSE.mgu-renderd`), and the controller gate in
 `kit/renderd/inputgate` is MIT. It runs as its own program, so the apps that talk to it over its
 socket stay MIT. The emulator's build of its draw engine, `kit/emu/wasm` and `kit/emu/web/gfx`
 (WebAssembly, section 6.4), contains its code, so it is GPL-3.0-or-later too; the rest of the
-emulator, which only feeds it the socket's bytes, stays MIT. The other is the Doom app: `apps/doom` contains `doom.wasm`, the
+emulator, which only feeds it the socket's bytes, stays MIT. The second is the Doom app: `apps/doom` contains `doom.wasm`, the
 [doomgeneric](https://github.com/ozkl/doomgeneric) engine (GPL-2.0) compiled to WebAssembly, so
 the app as a whole is distributed under the GPL-2.0 (`apps/doom/LICENSE`, `apps/doom/NOTICE`).
 Its complete source, with the changes made for the app, is in `third_party/doomgeneric`;
@@ -1034,3 +1127,5 @@ binaryen 119). The game data, [Freedoom: Phase 1](https://freedoom.github.io) 0.
 licence, included in `NOTICE`), is not in the repository: `build.py` downloads it and checks its
 SHA-256. Doom is a trademark of id Software; Freedoom and this app are not affiliated with id
 Software.
+
+The third is Engine Config's car pictures, which have their own licence: `apps/live_adjustments/NOTICE`.

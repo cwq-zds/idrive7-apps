@@ -15,11 +15,13 @@
   <img alt="iDrive 7" src="https://img.shields.io/badge/BMW-iDrive%207%20MGU-e4002b?style=for-the-badge">
 </p>
 
-<p align="center"><img src="docs/media/redline.gif" alt="換檔轉速：全螢幕轉速條、換檔燈與檔位，60 fps 動畫" width="100%"></p>
+<p align="center"><img src="docs/media/redline.webp" alt="換檔轉速：全螢幕轉速條、換檔燈與檔位，60 fps 動畫" width="100%"></p>
 
 為插電式油電車提供實際純電續航、電池健康和充電記錄，以及即時電池功率、電芯溫度和空調功耗。運動儀表提供增壓、燃油壓力、點火正時、失火和輪胎資料。還包括換檔燈與全螢幕轉速表、虛擬馬力機、煞車和加速計時器、G 值儀表、機油暖機指南、故障碼掃描與清除、車輛保養項目，以及停車時玩的 Doom。應用程式執行於車輛原有應用程式平台，使用 HMI 原生按鈕和設定選單，讀取即時車輛資料，重新啟動後仍可使用；一條指令即可移除全部改動。
 
 > **免責聲明。** 這是一個非官方愛好項目，與 BMW AG 無關聯，未獲其認可或支援。修改主機的風險由使用者自行承擔。請在停車或封閉賽道環境使用應用程式，駕駛時注意道路。故障檢測能夠清除全車控制單元的故障記憶區，請先讀取故障碼。
+
+**安裝**：三種方式，從 [幫您安裝 iDrive 7 應用程式](https://idriveapps.com/)（iDriveApps）到自行建置。見 [安裝：A、B 或 C](#2-installation-a-b-or-c)。
 
 ---
 
@@ -30,7 +32,7 @@ BMW 應用程式平台提供的自訂圖形顯示方式，是用 JavaScript 畫�
 
 這些應用程式隨附 **`mgu-renderd`**，一個使用 C 和 OpenGL ES 2 的渲染引擎。自 2.0 起，它使用 Robert Nisipeanu 和 IterioDev 開發的 [mgu-render](kit/renderd/README.md#the-engine-mgu-render)，該引擎從本項目最初的引擎發展而來。應用程式每幀傳送幾 KB 的**繪圖指令**，由主機 Intel GPU 在獨立合成層上繪製，並與顯示更新同步，實現**真正的 60 fps**，指針和條形動畫連續平滑。
 
-<p align="center"><img src="docs/media/compare.gif" alt="相同的換檔轉速畫面：10 fps PNG 與全幀率 GPU 對比" width="80%"><br><sub>上：將相同幀停留到 10 fps，模擬 PNG 通道的常見速率。下：引擎繪製的每一幀。</sub></p>
+<p align="center"><img src="docs/media/compare.webp" alt="相同的換檔轉速畫面：約 5 fps PNG 與全幀率 GPU 對比" width="80%"><br><sub>上：以約 5 fps 模擬 PNG 通道（實際為 4–15 fps，取決於畫面）。下：引擎繪製的每一幀。</sub></p>
 
 | | 原有 PNG 方式 | `mgu-renderd` |
 |---|---|---|
@@ -67,32 +69,32 @@ BMW 應用程式平台提供的自訂圖形顯示方式，是用 JavaScript 畫�
 
 <table>
 <tr>
-<td width="50%"><img src="docs/media/m_vitals.gif" alt="M 車輛儀表引擎頁"><br><b>M Vitals</b>: 轉速、增壓、車速與檔位、功率、扭力</td>
-<td width="50%"><img src="docs/media/gforce.gif" alt="G-Force"><br><b>G-Force</b>: 摩擦圓與軌跡、附著力邊界、峰值和記錄</td>
+<td width="50%"><img src="docs/media/m_vitals.webp" alt="M 車輛儀表引擎頁"><br><b>M Vitals</b>: 轉速、增壓、車速與檔位、功率、扭力</td>
+<td width="50%"><img src="docs/media/gforce.webp" alt="G-Force"><br><b>G-Force</b>: 摩擦圓與軌跡、附著力邊界、峰值和記錄</td>
 </tr>
 <tr>
-<td><img src="docs/media/draggy.gif" alt="Drag Timer"><br><b>Drag Timer</b>: 即時車速曲線、分段、¼ 英里</td>
-<td><img src="docs/media/brake_test.gif" alt="Brake Test"><br><b>Brake Test</b>: 100–0 距離、減速度曲線、煞車衰退</td>
+<td><img src="docs/media/draggy.webp" alt="Drag Timer"><br><b>Drag Timer</b>: 即時車速曲線、分段、¼ 英里</td>
+<td><img src="docs/media/brake_test.webp" alt="Brake Test"><br><b>Brake Test</b>: 100–0 距離、減速度曲線、煞車衰退</td>
 </tr>
 <tr>
-<td><img src="docs/media/m_vitals_chassis.gif" alt="M 車輛儀表底盤頁"><br><b>M Vitals</b>: G 值、胎壓與胎溫、xDrive 分配</td>
-<td><img src="docs/media/warmup.gif" alt="Warm-Up"><br><b>Warm-Up</b>: 達到工作溫度的時間、安全轉速上限</td>
+<td><img src="docs/media/m_vitals_pages.webp" alt="M 車輛儀表底盤頁"><br><b>M Vitals</b>: G 值、胎壓與胎溫、xDrive 分配</td>
+<td><img src="docs/media/warmup.webp" alt="Warm-Up"><br><b>Warm-Up</b>: 達到工作溫度的時間、安全轉速上限</td>
 </tr>
 <tr>
 <td><img src="docs/screens/m_vitals_fuel.png" alt="M 車輛儀表燃油與點火頁"><br><b>M Vitals</b>: 進氣、高低壓燃油壓力、點火正時、各缸失火</td>
-<td><img src="docs/screens/edrive.png" alt="eDrive"><br><b>eDrive</b>: 實際純電續航、電池健康、上次充電、12 V</td>
+<td><img src="docs/media/edrive.webp" alt="eDrive"><br><b>eDrive</b>: 實際純電續航、電池健康、上次充電、12 V</td>
 </tr>
 <tr>
 <td><img src="docs/screens/edrive_log.png" alt="eDrive 充電日誌"><br><b>eDrive</b>: 充電日誌、費用與總計</td>
-<td><img src="docs/screens/dyno.png" alt="Virtual Dyno"><br><b>Virtual Dyno</b>: 一次加速的功率與扭力曲線</td>
+<td><img src="docs/media/dyno.webp" alt="Virtual Dyno"><br><b>Virtual Dyno</b>: 一次加速的功率與扭力曲線</td>
 </tr>
 <tr>
-<td><img src="docs/screens/dtc_scanner.png" alt="Fault Scanner"><br><b>Fault Scanner</b>: 全控制單元故障碼與說明</td>
-<td><img src="docs/screens/redline.png" alt="Redline"><br><b>Redline</b>: G20 風格轉速條、大號檔位、換檔評分</td>
+<td><img src="docs/media/dtc_scanner.webp" alt="Fault Scanner"><br><b>Fault Scanner</b>: 全控制單元故障碼與說明</td>
+<td><img src="docs/media/redline_hud.webp" alt="Redline"><br><b>Redline</b>: G20 風格轉速條、大號檔位、換檔評分</td>
 </tr>
 <tr>
-<td><img src="docs/screens/service.png" alt="Service"><br><b>Service</b>: 保養需求、下次保養、項目詳情</td>
-<td><img src="docs/screens/doom.png" alt="Doom"><br><b>Doom</b>: 全解析度全螢幕 Freedoom，iDrive 控制器操作，自動存檔</td>
+<td><img src="docs/media/service.webp" alt="Service"><br><b>Service</b>: 保養需求、下次保養、項目詳情</td>
+<td><img src="docs/media/doom.webp" alt="Doom"><br><b>Doom</b>: 全解析度全螢幕 Freedoom，iDrive 控制器操作，自動存檔</td>
 </tr>
 <tr>
 <td><img src="docs/screens/edrive2.png" alt="eDrive 電池頁"><br><b>eDrive</b>: 高壓電池即時功率、回收與驅動相對電池限制、本次行程總計</td>
@@ -100,14 +102,14 @@ BMW 應用程式平台提供的自訂圖形顯示方式，是用 JavaScript 畫�
 </tr>
 </table>
 
-<sub>所有動畫均使用應用程式內建的離線示範行程，經引擎自身繪圖程式碼錄製（`mgu-renderd --replay`，見 [6.3](#63-preview-build-deploy)），保留 HMI 返回箭頭和狀態圖示，採用預設 M 三色主題。GIF 最高僅播放 50 fps，實車顯示為 60 fps。每個應用程式另有 M 紅、冰白和夜間琥珀主題；實車中的相同頁面顯示即時車輛資料。</sub>
+<sub>所有動畫均使用應用程式內建的離線示範行程，經引擎自身繪圖程式碼錄製（`mgu-renderd --replay`，見 [6.3](#63-preview-build-deploy)），保留 HMI 返回箭頭和狀態圖示，採用預設 M 三色主題。此處動畫以 30 fps 播放，實車顯示為 60 fps。每個應用程式另有 M 紅、冰白和夜間琥珀主題；實車中的相同頁面顯示即時車輛資料。</sub>
 
 ## 目錄
 
 - [自訂渲染引擎](#not-a-png-slideshow-a-custom-render-engine) · [畫廊](#gallery)
 1. [應用程式](#1-the-apps)
-2. [所需條件](#2-what-you-need)
-3. [快速開始](#3-quick-start)
+2. [安裝：A、B 或 C](#2-installation-a-b-or-c)
+3. [方案 C 逐步說明](#3-option-c-step-by-step)
 4. [主機工作原理](#4-how-the-head-unit-works)
 5. [應用程式如何安裝到主機](#5-how-the-apps-get-onto-the-unit)
 6. [編寫自己的應用程式](#6-writing-your-own-app)
@@ -144,10 +146,31 @@ VM 或無車輛資料的台架上，所有應用程式在 5 秒後進入內建�
 
 ---
 
+<a id="2-installation-a-b-or-c"></a>
 <a id="2-what-you-need"></a>
-## 2. 所需條件
+## 2. 安裝：A、B 或 C
 
-> 不熟悉 root 權限、SSH 和建置？[幫您安裝 iDrive 7 應用程式](https://idriveapps.com/)：BMW iDrive 7 自訂應用程式，由 iDriveApps 提供。
+把應用程式裝到車上有三種方式，選擇適合您的一種：
+
+| | 適合誰 | 更新 | 需要 E-Sys 編碼 |
+|---|---|---|---|
+| **A. [幫您安裝 iDrive 7 應用程式](https://idriveapps.com/)**（iDriveApps.com） | 所有人：無需寫程式 | 自動（透過 MGU Store） | 不需要 |
+| **B. [MGU Store](https://github.com/robertnisipeanu/mgu-store)**（推薦） | 有 root SSH 權限的進階使用者 | 自動 | 在取得 root 的過程中 |
+| **C. 自行建置與部署** | 開發者 | 手動：重新建置並推送 | 在取得 root 的過程中 |
+
+### A. iDriveApps.com：幫您安裝 iDrive 7 應用程式
+
+不熟悉 root 權限、SSH 和建置？**[幫您安裝 iDrive 7 應用程式](https://idriveapps.com/)**：BMW iDrive 7 自訂應用程式，由 iDriveApps 提供。無需任何寫程式或電腦經驗。iDriveApps 會在您 BMW 的主機上安裝 MGU Store，之後您可以直接在車機螢幕上安裝、更新和移除應用程式，更新自動完成。
+
+### B. MGU Store：適合進階使用者（推薦）
+
+**[MGU Store](https://github.com/robertnisipeanu/mgu-store)** 是主機上的應用程式商店：在車機螢幕上瀏覽、安裝、更新和移除應用程式。本儲存庫是它的內建來源之一，因此這裡的每個應用程式都在其中，並且**它會自動保持應用程式為最新版本**，所以推薦使用這種方式。
+
+您需要主機的 root SSH 權限和 root 私鑰（可用 [idrive7-8-ssh-root](https://github.com/cauliflowermossgrape/idrive7-8-ssh-root) 等工具取得），以及一台連接到車輛的電腦（車輛 Wi-Fi 熱點或 ENET 線）。然後一條指令即可安裝商店；[MGU Store 的 README](https://github.com/robertnisipeanu/mgu-store#install) 提供 Windows、macOS 和 Linux 的指令，以及如何再次移除。商店圖示出現在車輛應用程式中後，開啟它並安裝您想要的應用程式。
+
+### C. 自行建置與部署：適合開發者
+
+在電腦上從本儲存庫建置應用程式，並透過 SSH 推送到車輛。您能取得最新程式碼，也可以修改應用程式或撰寫自己的應用程式，但更新需要重新建置並推送。下面是所需條件，[第 3 節](#3-option-c-step-by-step) 是具體步驟。
 
 **車輛端**
 
@@ -181,8 +204,9 @@ node --version
 
 ---
 
+<a id="3-option-c-step-by-step"></a>
 <a id="3-quick-start"></a>
-## 3. 快速開始
+## 3. 方案 C 逐步說明
 
 <a id="31-get-the-sdk-from-your-unit"></a>
 ### 3.1 從本機提取 SDK
@@ -570,7 +594,7 @@ node kit/tools/preview.js dist/boost out wait=8 render --gpu out/stream.bin
 錄製文首動畫時，`frames=<n>` 以每秒 60 幀即時繪製 n 幀，`mgu-renderd --replay ... --raw` 寫出每幀。`make_gif.sh` 完成整個流程並編碼 GIF，需 Docker 和 ffmpeg：
 
 ```sh
-kit/tools/make_gif.sh docs/media/redline.gif redline 6 6 --set coldGuard=false   # 示範行程 6 秒後，錄製 6 秒
+kit/tools/make_gif.sh redline.gif redline 6 6 --set coldGuard=false   # 示範行程 6 秒後，錄製 6 秒
 ```
 
 範例在示範行程開始 6 秒後錄製 6 秒。

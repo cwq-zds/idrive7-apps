@@ -18,13 +18,19 @@
  *               DRIVE MODE    -> OEM, paused: Close comes back by itself once a live engine speed below the
  *               (Eco Pro)        limit - 500 rpm is back (no CLOSE button to press again in DRIVE MODE).
  *             Disarmed (simulated) or limit "Never": no rpm check at all.
- *   hold      the DME lets a tester's command go after ~20 s, so OPEN / CLOSED is sent again every 15 s.
+ *   hold      the DME lets a tester's command go after ~20 s, so OPEN / CLOSED is sent again every 15 s (setting
+ *             "hold" on), or every 5 s ("fast", #342: open again sooner after the engine starts on its own strategy).
+ *   start     setting "openAtStart" (#364, off by default): Open once after every start, when the ignition comes on
+ *             (or the app starts with it on) and the engine unit is found; then held as a pressed Open. A button
+ *             pressed later counts until the next start. Not with DRIVE MODE (it has its own), hold off or MHD's flap.
+ *   toggle    the steering wheel's shortcut (cancel_hold.js, #342): Open, and back to what was chosen before.
  *
  * Disarmed: the controller simulates (nothing reaches the car); auto only follows along, no repeats.
  * Nothing here talks to the car itself: every command goes through controller.setMode().
  */
 
 const HYST = 500;
+const HOLD_MIN_RPM = 400;      // the hold re-sends only above this (the engine running)
 // actualValueModeDrivingExperience's plug-in hybrid numbers (PHEV_SPORT_STANDARD 15 ... BOOST 28, as in Ambient config)
 const PHEV_FLAP = { 15: 'OPEN', 16: 'OPEN', 23: 'OPEN', 28: 'OPEN',      // PHEV Sport, Sport Individual, Sport+, Boost
     17: 'OEM', 19: 'OEM',                                                // PHEV Hybrid (Standard), Hybrid Comfort
@@ -62,18 +68,25 @@ function modeName(raw) {
     return N[raw] || (raw == null ? null : String(raw).replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()));
 }
 
+const FAST_HOLD_MS = 5000;
+
 class AutoFlap {
     /**
      * o.controller  Engine Config's Controller (setMode, armedSetting)
-     * o.get(key)    settings; o.rpm() live engine speed or null; o.log; o.holdMs (15000); o.onChange()
+     * o.ignitionOff() the car said its ignition is off (state under 7; not known: false); o.ready() false: nothing sent now
+     * o.get(key)    settings; o.rpm() live engine speed or null; o.ignitionOn() the car's state 7 and up; o.log; o.holdMs (15000); o.onChange()
      */
     constructor(o) {
         this.c = o.controller;
         this.get = o.get;
         this.set = o.set || (() => {});
         this.rpm = o.rpm || (() => null);
+        this.ignitionOn = o.ignitionOn || (() => false);
+        this.ignitionOff = o.ignitionOff || (() => false);
+        this.ready = o.ready || (() => true);
         this.log = o.log;
-        this.holdMs = o.holdMs || 15000;
+        this._holdMs = o.holdMs || 15000;
+        this._before = null;          // what the steering wheel's shortcut goes back to
         this.onChange = o.onChange || (() => {});
         this.desired = 'OEM';
         this.source = 'start';        // start | press | drive
@@ -85,11 +98,16 @@ class AutoFlap {
         this._q = Promise.resolve();
         this._link = this.linkOn ? 'on' : 'off';
         this.rpmLost = false; // latched after manual CLOSE loses its RPM signal
+        this._startDue = true;        // a start not opened for yet (openAtStart)
+        this._mhd = false;            // MHD's flap at the last dmeRead()
     }
 
     get linkOn() { return this.get('driveLink') === 'on'; }
-    get holdOn() { return this.get('hold') !== 'off'; }
-    get limit() { const v = Number(this.get('closeLimit')); return v > 0 ? v : null; }
+    // MHD's DME keeps the setting itself, as its own menu sets it: no hold (it would undo the menu) and no rpm guard
+    get holdOn() { return this.get('hold') !== 'off' && !this.c.mhdFlap; }
+    /** the hold's period: 15 s, or 5 s on "fast" (#342) */
+    get holdMs() { return this.get('hold') === 'fast' ? FAST_HOLD_MS : this._holdMs; }
+    get limit() { const v = Number(this.get('closeLimit')); return v > 0 && !this.c.mhdFlap ? v : null; }
     get armed() { return !!this.c.armedSetting; }
 
     /** what goes to the car now */
@@ -100,6 +118,7 @@ class AutoFlap {
 
     /** a button: 'OPEN' | 'CLOSED' | 'OEM' (manual, stops following the driving mode) or 'DRIVE' (follow it) */
     press(mode) {
+        this._startDue = false;       // the driver chose: that counts until the next start
         if (mode === 'DRIVE') {
             if (!this.linkOn) { this._link = 'on'; this.set('driveLink', 'on'); }
             this.desired = flapFor(this.drive) || 'OEM'; this.source = 'drive';
@@ -136,8 +155,25 @@ class AutoFlap {
         this.paused = !!this.why;
     }
 
+    /** MHD: the setting read from the DME is the one shown; null: not known, none is */
+    observe(mode) {
+        this.sent = this.desired = mode;
+        this.paused = this.rpmLost = false;
+        this.why = null;
+        this.onChange();
+    }
+
+    /** the controller looked for the DME and read the flap: MHD's setting is shown, and Drive mode, when on, applied to it */
+    async dmeRead(confirmed) {
+        const was = this._mhd;
+        this._mhd = !!this.c.mhdFlap;
+        if (this._mhd) this.observe(confirmed === 'UNKNOWN' ? null : confirmed);
+        else if (was) this.observe('OEM');           // BMW's job again, as at the start
+        if ((this._mhd || was) && this.linkOn && !this.c.blocked) await this.linkUp();
+    }
+
     /** the car came up (ignition on): the DME starts on its own strategy, send what is wanted again */
-    linkUp() { this.sent = 'OEM'; if (this.linkOn && this.drive != null) { const m = flapFor(this.drive); if (m) { this.desired = m; this.source = 'drive'; } } return this.apply(false); }
+    linkUp() { if (!this.c.mhdFlap) this.sent = 'OEM'; if (this.linkOn && this.drive != null) { const m = flapFor(this.drive); if (m) { this.desired = m; this.source = 'drive'; } } return this.apply(false); }
 
     settingsChanged(key) {
         if (key === 'driveLink') {
@@ -159,8 +195,26 @@ class AutoFlap {
     /** armed, a limit set, and no live engine speed: the guard can't see, so Close is not held */
     _blind() { return !!(this.armed && this.limit && this.rpm() === null); }
 
-    /** a few times a second: the Close rpm guard and the no-rpm fail-safe */
+    get openAtStart() { return this.get('openAtStart') === 'on' && this.armed && this.holdOn && !this.linkOn; }
+
+    /** openAtStart (#364): Open once per start, as soon as the ignition is on and the engine unit is there */
+    _start() {
+        if (this.ignitionOff()) { this._startDue = true; return null; }
+        if (!this._startDue || !this.openAtStart || !this.ready()) return null;
+        const r = this.rpm();
+        if (!this.ignitionOn() && !(r !== null && r > HOLD_MIN_RPM)) return null;
+        if (!this.c.real || this.c.blocked || (this.c.state && this.c.state.busy)) return null;    // not found yet: looked for again (rescan.js)
+        this._startDue = false;
+        this.desired = 'OPEN'; this.source = 'start';
+        this.rpmLost = this.paused = false; this.why = null;
+        this.log.info('open after start: flap OPEN');
+        return this.apply(true);      // (refused or no answer: the hold asks again)
+    }
+
+    /** a few times a second: Open after a start, the Close rpm guard and the no-rpm fail-safe */
     tick() {
+        const started = this._start();
+        if (started) return started;
         // manual CLOSE without a live engine speed (armed, a limit set): OEM, latched until CLOSE is pressed again,
         // even if the engine speed returns
         if (this.source === 'press' && this.desired === 'CLOSED' && this._blind()) {
@@ -171,7 +225,7 @@ class AutoFlap {
             this.log.warn('manual CLOSE lost RPM: requesting OEM; manual reselect required');
             return this.apply(true);
         }
-        if (this.desired !== 'CLOSED') { this.paused = false; this.why = null; return Promise.resolve(); }
+        if (this.desired !== 'CLOSED' || this.c.mhdFlap) { this.paused = false; this.why = null; return Promise.resolve(); }
         const r = this.rpm(), l = this.limit;
         if (!l) { if (this.paused) { this.paused = false; this.why = null; return this.apply(false); } return Promise.resolve(); }
         if (r === null) {
@@ -189,13 +243,34 @@ class AutoFlap {
         return Promise.resolve();
     }
 
+    /** the steering wheel's shortcut (#342): Open, or (open already) back to what was chosen before it (else OEM) */
+    toggle() {
+        if (this.desired === 'OPEN') {
+            const back = this._before && this._before !== 'OPEN' ? this._before : 'OEM';
+            this._before = null;
+            this.log.info('wheel shortcut: flap ' + back);
+            return this.press(back);
+        }
+        this._before = this.selected();
+        this.log.info('wheel shortcut: flap OPEN (back to ' + this._before + ' on the next hold)');
+        return this.press('OPEN');
+    }
+
     /** send the effective mode if it changed (force: a press always sends) */
     apply(force) {
         this._q = this._q.then(async () => {
-            const eff = this.effective();
+            let eff = this.effective();
             if (!force && eff === this.sent) return;
             this._stop();
             await this.c.setMode(eff);
+            if (this._mhd && this.c.noMhdFlap) {
+                // the DME doesn't have MHD's command: the same mode by BMW's job, with its rpm guard and hold
+                this._mhd = false;
+                if (this.desired === 'CLOSED' && this.source === 'press' && this._blind()) { this.desired = 'OEM'; this.rpmLost = true; }
+                this._pauseFor(this.desired);
+                eff = this.effective();
+                await this.c.setMode(eff);
+            }
             this.sent = eff;
             if (eff !== 'OEM' && this.armed && this.holdOn) this._schedule();
         }).catch((e) => this.log.error('auto', e)).then(() => this.onChange());
@@ -209,7 +284,11 @@ class AutoFlap {
             this._q = this._q.then(async () => {
                 const eff = this.effective();
                 if (eff === 'OEM' || eff !== this.sent || !this.armed || !this.holdOn) return;
-                await this.c.setMode(eff);
+                // only while the engine runs or the ignition is on (diagnosis, standing): otherwise nothing is sent
+                // (requests to a car going to sleep keep it awake: a parked car's sleep errors, the engine unit's
+                // standby current), and the hold carries on when the engine or the ignition is on again
+                const r = this.rpm();
+                if ((r !== null && r > HOLD_MIN_RPM) || this.ignitionOn()) await this.c.setMode(eff);
                 this._schedule();
             }).catch((e) => this.log.error('hold', e)).then(() => this.onChange());
         }, this.holdMs);

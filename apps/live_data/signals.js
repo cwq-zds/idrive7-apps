@@ -10,7 +10,9 @@
  *   lim: [lo, hi] a value outside is no data; s16: the raw value is a signed 16 bit number;
  *   e: { enum name or number: text } (null = no data; other names are shown in words);
  *   fn(struct) -> { n, u } / { text } / { bad }: the value from the whole struct instead of one member;
- *   alt: [{ i, f, m, fn }] other fields that carry the same value (the newest one is shown);
+ *   alt: [{ i, f, m, fn, fb, sw }] other fields that carry the same value (the newest one is shown); fb: a fallback, shown
+ *   only while the other fields give no readable value (one that comes far more often would always be the newest);
+ *   sw: that field's number comes with its two bytes swapped;
  *   calc(get) -> the value from other values (get(id) = their { n, u } or null);
  *   raw: BMW's scaling isn't known yet: the raw number is shown (x: as hex), the log has it for calibrating;
  *   q: the scaling is a best guess (marked "scale?" on screen) - check it against the engine unit or the
@@ -29,6 +31,8 @@ const tyreK = () => (units.press === 'PSI' ? 0.1 / 14.5038 : units.press === 'KP
 const KOMBI = 'de.bmw.infotainment.KombiIF', FES = 'de.bmw.infotainment.drivingexcitement.FES', TPMS = 'de.bmw.infotainment.vehicle.TPMS';
 const VI = 'de.bmw.infrastructure.VehicleInformation', ENV = 'de.bmw.infrastructure.EnvironmentalInformation';
 const PEDAL = 'de.bmw.powertrain.AcceleratorPedal', PT = 'de.bmw.powertrain.Powertrain';
+// the cluster's own display data (what it and the head-up display show): its gear (#301)
+const DDS = 'de.bmw.infotainment.displaydataserver.DisplayDataServer', DDS2 = 'de.bmw.infotainment.displaydata.DisplayDataServer2';
 const STEER = 'de.bmw.chassis.SteeringAngle', VM = 'de.bmw.chassis.VehicleModel', DSC = 'de.bmw.chassis.VehicleStabilizationManagement';
 const G0 = 9.80665;
 
@@ -60,6 +64,24 @@ function gearbox(v) {
     const gear = typeof g === 'number' ? (g >= 3 && g <= 12 ? g - 2 : null) : /^G\d+$/.test(String(g)) ? Number(String(g).slice(1)) : null;
     if (!stage) return { bad: true };
     return { text: stage + (stage === 'D' && gear ? gear : '') };
+}
+/** the gear the cluster shows (Powertrain.dataDisplayGearboxSecure, as kit/runtime/car.js displayGearOf): dummy1 the gear
+ * (_1_P_GANG .. = 1..9), dummy4 the position (P = 1, R = 2, N = 3, D = 4). A manual's only gear (issue #301). */
+function displayGear(v) {
+    const pos = { P: 'P', R: 'R', N: 'N', D: 'D', 1: 'P', 2: 'R', 3: 'N', 4: 'D' }[v.dummy4], g = v.dummy1;
+    const m = /^_(\d)_P_+GANG$/.exec(String(g)), n = typeof g === 'number' ? (g >= 1 && g <= 9 ? g : null) : m ? Number(m[1]) : null;
+    if (pos && pos !== 'D') return { text: pos };
+    if (n) return { text: (pos || '') + n };
+    return { bad: true };
+}
+/** the gear in the cluster's display data (DisplayDataServer currentGear, as kit/runtime/car.js dataGearOf): 3 neutral,
+ * 100 first gear ... 108 ninth; learned from a G8x manual (issue #301), other numbers not known yet */
+function dataGear(v) {
+    let n = v.currentGear;
+    if (typeof n === 'string' && /^\d+$/.test(n)) n = Number(n);
+    if (n === 3) return { text: 'N' };
+    if (typeof n === 'number' && n >= 100 && n <= 108) return { text: String(n - 99) };
+    return { bad: true };
 }
 const unitOf = (x, map) => map[x] || '';
 const CONS = { VERBRAUCH_IN_L_S_100KM: 'l/100km', VERBRAUCH_IN_MPG_UK: 'mpg', VERBRAUCH_IN_MPG_US: 'mpg US', VERBRAUCH_IN_KM_S_L: 'km/l', 1: 'l/100km', 2: 'mpg', 3: 'mpg US', 4: 'km/l' };
@@ -114,15 +136,18 @@ const GROUPS = [
     ] },
     { group: 'Driving', items: [
         { id: 'speed', name: 'Speed', i: V2, f: 'statusCarSpeed2', m: 'speedVehicleCentreOfGravity', k: 0.015625, u: 'km/h', d: 0, bad: [65535] },
-        { id: 'gear', name: 'Gear', i: VI, f: 'DataPowerTrain2', fn: selection, alt: [{ i: VI, f: 'statusGearboxDrive', fn: gearbox }] },
+        { id: 'gear', name: 'Gear', i: VI, f: 'DataPowerTrain2', fn: selection, alt: [{ i: VI, f: 'statusGearboxDrive', fn: gearbox }, { i: PT, f: 'dataDisplayGearboxSecure', fn: displayGear },
+            { i: DDS, f: 'functionalLibraryData', fn: dataGear, fb: true }] },
+        // (raw, with details only: the numbers as they come; main.js logs each change)
+        { id: 'gearDisp', name: 'Gear (display data)', i: DDS2, f: 'functionalLibraryData', m: 'gear', raw: true, alt: [{ i: DDS, f: 'functionalLibraryData', m: 'currentGear' }] },
         { id: 'mode', name: 'Driving mode', i: FES, f: 'statusFESVehicleDynamicSwitchHMI', m: 'actualValueModeDrivingExperience', e: { SPORT_DYNAMIC: 'Sport', SPORT_EXPERT: 'Sport plus', ECO_PRO_EFFICIENT: 'Eco pro', 1: 'Sport', 2: 'Sport plus', 3: 'Sport individual', 4: 'Comfort', 5: 'Comfort plus', 6: 'Comfort individual', 7: 'Eco pro', 8: 'Eco pro plus', 9: 'Eco pro individual', 10: 'Adaptive', 0: null, 61: null, 62: null, 63: null } },
         { id: 'gLong', name: 'Acceleration, forward', i: CDS2, f: 'statusLongitudinalAccelerationMassCenter', m: 'longitudinalAccelerationCentreOfGravity', k: 0.002 / G0, o: -65 / G0, u: 'g', d: 2, bad: [65535] },
         { id: 'gLat', name: 'Acceleration, sideways', i: CDS2, f: 'statusLateralAccelerationMassCenter', m: 'lateralAccelerationCentreOfGravity', k: 0.002 / G0, o: -65 / G0, u: 'g', d: 2, bad: [65535] },
         { id: 'yaw', name: 'Yaw rate', i: CDS2, f: 'statusYawVelocityVehicle', m: 'yawVelocityVehicle', k: 0.005, o: -163.84, u: '°/s', d: 1, bad: [65535], q: true },
         { id: 'roll', name: 'Roll rate', i: CDS, f: 'datenFahrdynamiksensorErweitert', m: 'wankgeschwindigkeitSchwerpunkt', k: 0.005, o: -163.84, u: '°/s', d: 1, bad: [65535], q: true },
         { id: 'pitch', name: 'Pitch rate', i: CDS, f: 'datenFahrdynamiksensorErweitert', m: 'nickgeschwindigkeitSchwerpunkt', k: 0.005, o: -163.84, u: '°/s', d: 1, bad: [65535], q: true },
-        { id: 'steer', name: 'Steering wheel angle', i: STEER, f: 'ActualSteeringAngleDriver', m: 'actualValueSteeringAngleDriver', s16: true, k: 0.04395, u: '°', d: 0, lim: [-900, 900], q: true,
-            alt: [{ i: STEER, f: 'actualSteeringAngleDriverNoCRC' }] },
+        { id: 'steer', name: 'Steering wheel angle', i: STEER, f: 'actualSteeringAngleDriverNoCRC', m: 'actualValueSteeringAngleDriver', k: 0.04395, o: -1440.11, bad: [65535], u: '°', d: 0, lim: [-900, 900], q: true,
+            alt: [{ i: STEER, f: 'ActualSteeringAngleDriver', sw: true, fb: true }] },
         { id: 'handbrake', name: 'Parking brake', i: CDS, f: 'statusHandBrake', m: 'statusContactHandBrake', e: { HANDBREMSE_ANGEZOGEN: 'applied', HANDBREMSE_GELOEST: 'released', NICHT_CODIERT: null, 1: 'released', 2: 'applied', 0: null, 3: null } },
         { id: 'outside', name: 'Outside temperature', i: ENV, f: 'ExteriorTemperature', m: 'temperatureExterior', k: 0.5, o: -40, u: '°C', d: 1, bad: [255] },
         { id: 'battery', name: '12 V battery charge', i: CDS, f: 'statusBattery2', m: 'conditionBatteryChargingCondition', u: '%', d: 0, max: 151 },
@@ -155,7 +180,7 @@ const GROUPS = [
 const ITEMS = {};
 GROUPS.forEach((g) => g.items.forEach((it) => { ITEMS[it.id] = it; }));
 /** where a value comes from: [{ i, f, m, fn }] (the first, then the alternatives) */
-const sourcesOf = (it) => (it.i ? [{ i: it.i, f: it.f, m: it.m, fn: it.fn }].concat((it.alt || []).map((a) => ({ i: a.i, f: a.f, m: a.m || it.m, fn: a.fn || (a.m ? null : it.fn) }))) : []);
+const sourcesOf = (it) => (it.i ? [{ i: it.i, f: it.f, m: it.m, fn: it.fn }].concat((it.alt || []).map((a) => ({ i: a.i, f: a.f, m: a.m || it.m, fn: a.fn || (a.m ? null : it.fn), fb: !!a.fb, sw: !!a.sw }))) : []);
 /** every interface and field these values need: { iface: [field] } (what app.json "signals" must list) */
 function fields() {
     const out = {};
@@ -168,6 +193,21 @@ function fields() {
 // the interface's last name, the long ones shortened (the source column on screen)
 const SHORT = { VehicleStabilizationManagement: 'DSC', VehicleInformation: 'VehicleInfo', EnvironmentalInformation: 'Environment' };
 const short = (iface) => { const n = iface.split('.').pop(); return SHORT[n] || n; };
+
+/**
+ * The source a value is shown from: the newest field that came ({ s, x }, store = { 'iface field': { v, t } }), else null.
+ * Fallbacks (fb) only when the newest other one gives no readable value (or none came), then the newest readable fallback.
+ */
+function pick(it, store) {
+    let best = null, fb = null;
+    sourcesOf(it).forEach((s) => {
+        const x = store[s.i + ' ' + s.f];
+        if (!x) return;
+        if (!s.fb) { if (!best || x.t > best.x.t) best = { s, x }; } else if ((!fb || x.t > fb.x.t) && !value(it, s, x.v).bad) fb = { s, x };
+    });
+    if (fb && (!best || value(it, best.s, best.x.v).bad)) return fb;
+    return best || null;
+}
 
 /** one value from the struct of a field: { n, u } / { n, raw, x } / { text } / { bad: true } */
 function value(it, src, v) {
@@ -182,6 +222,7 @@ function value(it, src, v) {
         return { text: t !== undefined ? t : typeof raw === 'string' ? words(raw) : String(raw) };
     }
     if (typeof raw !== 'number') return { text: typeof raw === 'string' ? words(raw) : JSON.stringify(raw) };
+    if (src.sw) raw = ((raw & 255) << 8) | (raw >> 8);
     if ((it.bad && it.bad.indexOf(raw) >= 0) || (it.max !== undefined && raw >= it.max)) return { bad: true };
     if (it.raw) return { n: raw, raw: true, x: !!it.x };
     if (it.s16 && raw >= 32768) raw -= 65536;
@@ -272,11 +313,11 @@ function demo(s, t, st) {
         [TPMS, 'statusTyreTemperature', { actualValueTemperatureTyreFLH: 62, actualValueTemperatureTyreFRH: 63, actualValueTemperatureTyreRLH: 60, actualValueTemperatureTyreRRH: 61 }],
         [TPMS, 'statusTargetTyrePressure', { targetPressureTyreFLH: 25, targetPressureTyreFRH: 25, targetPressureTyreRLH: 27, targetPressureTyreRRH: 27 }],
         [PEDAL, 'AngleAcceleratorPedal', { actualValueAngleAcceleratorPedal: r(s.throttle * 100, 0.025) }],
-        [STEER, 'ActualSteeringAngleDriver', { actualValueSteeringAngleDriver: (Math.round(s.gLat * 120 / 0.04395) + 65536) % 65536 }],
+        [STEER, 'actualSteeringAngleDriverNoCRC', { actualValueSteeringAngleDriver: r(s.gLat * 120, 0.04395, -1440.11) }],
         [PT, 'ActualValueRPMWheel', { actualValueRPMWheelFLH: wheel, actualValueRPMwheelFRH: wheel, actualValueRPMWheelRLH: wheel + 3, actualValueRPMWheelRRH: wheel + 3 }],
         [VM, 'LaneSlope', { actualValueLongitudinalGradientRoadway: 32768, actualValueTransverseGradientRoadway: 32768 }],
         [DSC, 'StabilizationManagement', { qualifierFunctionABS: 0, qualifierFunctionASC: 0, qualifierFunctionFDR: 0, statusBrakingDriver: s.gLong < -0.3 ? 1 : 0 }],
     ];
 }
 
-module.exports = { GROUPS, ITEMS, POLL, sourcesOf, fields, short, value, words, Flow, demo, units, pressUnitOf };
+module.exports = { GROUPS, ITEMS, POLL, sourcesOf, pick, fields, short, value, words, Flow, demo, units, pressUnitOf };

@@ -14,11 +14,13 @@
   <img alt="iDrive 7" src="https://img.shields.io/badge/BMW-iDrive%207%20MGU-e4002b?style=for-the-badge">
 </p>
 
-<p align="center"><img src="docs/media/redline.gif" alt="Redline: полноэкранная шкала оборотов, индикаторы переключения и передача с анимацией 60 fps" width="100%"></p>
+<p align="center"><img src="docs/media/redline.webp" alt="Redline: полноэкранная шкала оборотов, индикаторы переключения и передача с анимацией 60 fps" width="100%"></p>
 
 Реальный запас хода на электротяге, состояние батареи и журнал зарядок для подключаемых гибридов, текущая мощность батареи, температуры ячеек и энергопотребление климата. Спортивная панель с наддувом, давлением топлива, опережением зажигания, пропусками зажигания и данными шин. Индикаторы переключения и полноэкранный тахометр, виртуальный диностенд, тесты торможения и разгона, измеритель перегрузок, помощник прогрева масла, сканер и очистка ошибок, сервисные интервалы автомобиля и Doom для стоянки. Приложения работают на штатной платформе, используют настоящие кнопки и меню HMI, читают данные автомобиля и сохраняются после перезагрузки. Всё можно удалить одной командой.
 
 > **Отказ от ответственности.** Это неофициальный любительский проект, не связанный с BMW AG и не одобренный ею. Вы изменяете головное устройство на свой риск. Используйте приложения на стоянке или закрытом треке и следите за дорогой. Сканер ошибок может очищать память ошибок во всех блоках автомобиля — сначала прочитайте коды.
+
+**Установка:** три способа, от [установки приложений для iDrive 7 за вас](https://idriveapps.com/) (iDriveApps) до самостоятельной сборки. См. [Установка: A, B или C](#2-installation-a-b-or-c).
 
 ---
 
@@ -29,7 +31,7 @@
 
 Здесь используется **`mgu-renderd`** — движок на C и OpenGL ES 2 (начиная с версии 2.0 это [mgu-render](kit/renderd/README.md#the-engine-mgu-render) от Robert Nisipeanu и IterioDev, развитый из первого движка проекта). Приложение отправляет не картинки, а несколько килобайт **графических команд** на кадр. Движок рисует их на Intel GPU в отдельном слое композитора синхронно с обновлением дисплея. Результат — **настоящие 60 fps**, плавное движение стрелок и шкал.
 
-<p align="center"><img src="docs/media/compare.gif" alt="Одни кадры Redline с частотой 10 fps через PNG и с полной частотой через GPU" width="80%"><br><sub>Сверху: те же кадры с задержкой до 10 fps, обычной для PNG. Снизу: каждый кадр, рисуемый движком.</sub></p>
+<p align="center"><img src="docs/media/compare.webp" alt="Один и тот же разгон Redline: около 5 fps через PNG и с полной частотой через GPU" width="80%"><br><sub>Сверху: имитация пути PNG, около 5 fps (на деле 4–15, зависит от картинки). Снизу: каждый кадр, рисуемый движком.</sub></p>
 
 | | Штатный путь: PNG | `mgu-renderd` |
 |---|---|---|
@@ -64,32 +66,32 @@
 
 <table>
 <tr>
-<td width="50%"><img src="docs/media/m_vitals.gif" alt="M Vitals, страница двигателя"><br><b>M Vitals</b>: обороты, наддув, скорость и передача, мощность, момент</td>
-<td width="50%"><img src="docs/media/gforce.gif" alt="G-Force"><br><b>G-Force</b>: круг сцепления со следом, предел сцепления, пики и рекорды</td>
+<td width="50%"><img src="docs/media/m_vitals.webp" alt="M Vitals, страница двигателя"><br><b>M Vitals</b>: обороты, наддув, скорость и передача, мощность, момент</td>
+<td width="50%"><img src="docs/media/gforce.webp" alt="G-Force"><br><b>G-Force</b>: круг сцепления со следом, предел сцепления, пики и рекорды</td>
 </tr>
 <tr>
-<td><img src="docs/media/draggy.gif" alt="Drag Timer"><br><b>Drag Timer</b>: график скорости, промежуточные времена, ¼ мили</td>
-<td><img src="docs/media/brake_test.gif" alt="Brake Test"><br><b>Brake Test</b>: дистанция 100–0, график замедления, перегрев тормозов</td>
+<td><img src="docs/media/draggy.webp" alt="Drag Timer"><br><b>Drag Timer</b>: график скорости, промежуточные времена, ¼ мили</td>
+<td><img src="docs/media/brake_test.webp" alt="Brake Test"><br><b>Brake Test</b>: дистанция 100–0, график замедления, перегрев тормозов</td>
 </tr>
 <tr>
-<td><img src="docs/media/m_vitals_chassis.gif" alt="M Vitals, страница шасси"><br><b>M Vitals</b>: перегрузка, давление и температура шин, распределение xDrive</td>
-<td><img src="docs/media/warmup.gif" alt="Warm-Up"><br><b>Warm-Up</b>: время до рабочей температуры, безопасный предел оборотов</td>
+<td><img src="docs/media/m_vitals_pages.webp" alt="M Vitals, страница шасси"><br><b>M Vitals</b>: перегрузка, давление и температура шин, распределение xDrive</td>
+<td><img src="docs/media/warmup.webp" alt="Warm-Up"><br><b>Warm-Up</b>: время до рабочей температуры, безопасный предел оборотов</td>
 </tr>
 <tr>
 <td><img src="docs/screens/m_vitals_fuel.png" alt="M Vitals, топливо и зажигание"><br><b>M Vitals</b>: впускной воздух, давление HPFP/LPFP, зажигание, пропуски по цилиндрам</td>
-<td><img src="docs/screens/edrive.png" alt="eDrive"><br><b>eDrive</b>: реальный запас хода, состояние батареи, последняя зарядка, 12 В</td>
+<td><img src="docs/media/edrive.webp" alt="eDrive"><br><b>eDrive</b>: реальный запас хода, состояние батареи, последняя зарядка, 12 В</td>
 </tr>
 <tr>
 <td><img src="docs/screens/edrive_log.png" alt="Журнал зарядок eDrive"><br><b>eDrive</b>: журнал зарядок со стоимостью и итогами</td>
-<td><img src="docs/screens/dyno.png" alt="Virtual Dyno"><br><b>Virtual Dyno</b>: кривые мощности и момента по заезду</td>
+<td><img src="docs/media/dyno.webp" alt="Virtual Dyno"><br><b>Virtual Dyno</b>: кривые мощности и момента по заезду</td>
 </tr>
 <tr>
-<td><img src="docs/screens/dtc_scanner.png" alt="Fault Scanner"><br><b>Fault Scanner</b>: коды ошибок всех блоков с описаниями</td>
-<td><img src="docs/screens/redline.png" alt="Redline"><br><b>Redline</b>: шкала в стиле G20, крупная передача, оценка переключений</td>
+<td><img src="docs/media/dtc_scanner.webp" alt="Fault Scanner"><br><b>Fault Scanner</b>: коды ошибок всех блоков с описаниями</td>
+<td><img src="docs/media/redline_hud.webp" alt="Redline"><br><b>Redline</b>: шкала в стиле G20, крупная передача, оценка переключений</td>
 </tr>
 <tr>
-<td><img src="docs/screens/service.png" alt="Service"><br><b>Service</b>: требования обслуживания, следующий срок, подробности</td>
-<td><img src="docs/screens/doom.png" alt="Doom"><br><b>Doom</b>: Freedoom во весь экран, управление iDrive, автосохранение</td>
+<td><img src="docs/media/service.webp" alt="Service"><br><b>Service</b>: требования обслуживания, следующий срок, подробности</td>
+<td><img src="docs/media/doom.webp" alt="Doom"><br><b>Doom</b>: Freedoom во весь экран, управление iDrive, автосохранение</td>
 </tr>
 <tr>
 <td><img src="docs/screens/edrive2.png" alt="eDrive, батарея"><br><b>eDrive</b>: мощность высоковольтной батареи, рекуперация и движение относительно пределов, итоги поездки</td>
@@ -109,7 +111,7 @@
 </tr>
 </table>
 
-<sub>Все анимации записаны офлайн из встроенной демопоездки через собственный код движка (`mgu-renderd --replay`, см. [6.3](#63-preview-build-deploy)), поверх стрелки назад и значков HMI, в теме M Tricolour. GIF воспроизводится не более чем с 50 fps, автомобиль показывает 60. Также доступны темы M Red, Ice White и Night Amber. В автомобиле экраны показывают реальные данные.</sub>
+<sub>Все анимации записаны офлайн из встроенной демопоездки через собственный код движка (`mgu-renderd --replay`, см. [6.3](#63-preview-build-deploy)), поверх стрелки назад и значков HMI, в теме M Tricolour. Анимации здесь идут с 30 fps, автомобиль показывает 60. Также доступны темы M Red, Ice White и Night Amber. В автомобиле экраны показывают реальные данные.</sub>
 
 ---
 
@@ -117,8 +119,8 @@
 
 - [Графический движок](#not-a-png-slideshow-a-custom-render-engine) · [Галерея](#gallery)
 1. [Приложения](#1-the-apps)
-2. [Что потребуется](#2-what-you-need)
-3. [Быстрый старт](#3-quick-start)
+2. [Установка: A, B или C](#2-installation-a-b-or-c)
+3. [Вариант C по шагам](#3-option-c-step-by-step)
 4. [Устройство головного устройства](#4-how-the-head-unit-works)
 5. [Установка приложений](#5-how-the-apps-get-onto-the-unit)
 6. [Создание своего приложения](#6-writing-your-own-app)
@@ -156,10 +158,31 @@
 
 ---
 
+<a id="2-installation-a-b-or-c"></a>
 <a id="2-what-you-need"></a>
-## 2. Что потребуется
+## 2. Установка: A, B или C
 
-> Не хотите разбираться с root-доступом, SSH и сборкой? [Установим приложения для iDrive 7 за вас](https://idriveapps.com/): сторонние приложения для BMW iDrive 7 от iDriveApps.
+Установить приложения в автомобиль можно тремя способами. Выберите подходящий:
+
+| | Для кого | Обновления | Нужно кодирование E-Sys |
+|---|---|---|---|
+| **A. [Установим приложения для iDrive 7 за вас](https://idriveapps.com/)** (iDriveApps.com) | для всех: без программирования | автоматически (через MGU Store) | нет |
+| **B. [MGU Store](https://github.com/robertnisipeanu/mgu-store)** (рекомендуется) | опытные пользователи с root-доступом по SSH | автоматически | при получении root-доступа |
+| **C. Самостоятельная сборка и установка** | разработчики | вручную: собрать и отправить заново | при получении root-доступа |
+
+### A. iDriveApps.com: установим приложения для iDrive 7 за вас
+
+Не хотите разбираться с root-доступом, SSH и сборкой? **[Установим приложения для iDrive 7 за вас](https://idriveapps.com/)**: сторонние приложения для BMW iDrive 7 от iDriveApps. Не нужен ни опыт программирования, ни опыт работы с компьютером. iDriveApps устанавливает MGU Store на головное устройство вашего BMW, и дальше вы сами устанавливаете, обновляете и удаляете приложения прямо на экране автомобиля, а обновления приходят автоматически.
+
+### B. MGU Store: для опытных пользователей (рекомендуется)
+
+**[MGU Store](https://github.com/robertnisipeanu/mgu-store)** — магазин приложений для головного устройства: просмотр, установка, обновление и удаление приложений на экране автомобиля. Этот репозиторий — один из его встроенных источников, поэтому все приложения отсюда в нём есть, и **он автоматически поддерживает их в актуальном состоянии**. Поэтому этот способ рекомендуется.
+
+Нужны root-доступ по SSH к головному устройству и закрытый ключ root (их настраивают инструменты вроде [idrive7-8-ssh-root](https://github.com/cauliflowermossgrape/idrive7-8-ssh-root)), а также компьютер, подключённый к автомобилю (через его точку доступа Wi-Fi или кабель ENET). Затем магазин устанавливается одной командой; в [README MGU Store](https://github.com/robertnisipeanu/mgu-store#install) она есть для Windows, macOS и Linux, как и способ удалить его. Когда плитка магазина появится среди приложений автомобиля, откройте его и установите что хотите.
+
+### C. Самостоятельная сборка и установка: для разработчиков
+
+Соберите приложения из этого репозитория на компьютере и отправьте их в автомобиль по SSH. Вы получаете самый свежий код и можете менять приложения или писать свои, но обновлять придётся, собирая и отправляя заново. Ниже — что потребуется, а шаги — в [разделе 3](#3-option-c-step-by-step).
 
 **В автомобиле**
 
@@ -199,8 +222,9 @@ node --version
 
 ---
 
+<a id="3-option-c-step-by-step"></a>
 <a id="3-quick-start"></a>
-## 3. Быстрый старт
+## 3. Вариант C по шагам
 
 <a id="31-get-the-sdk-from-your-unit"></a>
 ### 3.1 Получение SDK из устройства
@@ -582,7 +606,7 @@ node kit/tools/preview.js dist/boost out wait=8 render --gpu out/stream.bin
 Для анимации `frames=<n>` рисует n кадров со скоростью 60 fps в реальном времени, а `mgu-renderd --replay ... --raw` записывает каждый. `make_gif.sh` выполняет всё и кодирует GIF (нужны Docker и ffmpeg):
 
 ```sh
-kit/tools/make_gif.sh docs/media/redline.gif redline 6 6 --set coldGuard=false   # 6 с после 6 с демопоездки
+kit/tools/make_gif.sh redline.gif redline 6 6 --set coldGuard=false   # 6 с после 6 с демопоездки
 ```
 
 <a id="64-live-emulator"></a>
